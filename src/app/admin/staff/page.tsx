@@ -7,6 +7,7 @@ import {
   type StaffRole,
 } from "@/lib/permissions";
 import { StaffGrant, StaffRowActions } from "@/components/staff-admin";
+import { awaitingSetup } from "@/lib/staff-invite";
 export const dynamic = "force-dynamic";
 export default async function Staff() {
   const current = await requireStaff();
@@ -15,6 +16,7 @@ export default async function Staff() {
   const staff = await db.user.findMany({
     where: { role: { in: [...STAFF_ROLES] } },
     include: {
+      accounts: { select: { providerId: true } },
       sessions: {
         select: { updatedAt: true },
         orderBy: { updatedAt: "desc" },
@@ -38,9 +40,10 @@ export default async function Staff() {
       <section className="admin-panel">
         <h2>Add a staff member</h2>
         <p className="muted">
-          The person first creates an ANLIMA account with their email and a
-          password. Then enter that email here. They must set up two-step
-          sign-in the next time they sign in.
+          Enter the person&apos;s email and choose a role. They get an email
+          with a link to set their password (valid for 7 days), then link an
+          authenticator app on their first sign-in before the dashboard opens.
+          If they already have an ANLIMA account, it gets staff access instead.
         </p>
         <StaffGrant />
       </section>
@@ -64,7 +67,13 @@ export default async function Staff() {
                   <small>{s.email}</small>
                 </td>
                 <td>{ROLE_LABELS[s.role as StaffRole]}</td>
-                <td>{s.twoFactorEnabled ? "On" : "Not set up yet"}</td>
+                <td>
+                  {awaitingSetup(s.accounts)
+                    ? "Invitation sent · no password yet"
+                    : s.twoFactorEnabled
+                      ? "On"
+                      : "Not set up yet"}
+                </td>
                 <td>
                   {s.sessions[0]
                     ? s.sessions[0].updatedAt.toLocaleString("en-GB", {
@@ -82,6 +91,7 @@ export default async function Staff() {
                       userId={s.id}
                       role={s.role as StaffRole}
                       mfa={s.twoFactorEnabled}
+                      invited={awaitingSetup(s.accounts)}
                     />
                   )}
                 </td>

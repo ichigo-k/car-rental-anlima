@@ -192,12 +192,28 @@ export function ForgotPassword() {
     </div>
   );
 }
-export function ResetPassword({ token }: { token: string }) {
+export function ResetPassword({
+  token,
+  invite = false,
+}: {
+  token: string;
+  invite?: boolean;
+}) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (done)
-    return (
+    return invite ? (
+      <div className="stack">
+        <p>
+          Your password is set. Sign in with your email and new password, then
+          link an authenticator app to open the dashboard.
+        </p>
+        <a className="button" href="/sign-in?next=/admin">
+          Sign in
+        </a>
+      </div>
+    ) : (
       <div className="stack">
         <p>Your password has been changed and other devices signed out.</p>
         <a className="button" href="/sign-in">
@@ -222,7 +238,9 @@ export function ResetPassword({ token }: { token: string }) {
         setBusy(false);
         if (r.error)
           return setError(
-            "This reset link has expired or was already used. Ask for a new one.",
+            invite
+              ? "This invitation has expired or was already used. Ask an ANLIMA administrator to send a new one."
+              : "This reset link has expired or was already used. Ask for a new one.",
           );
         setDone(true);
       }}
@@ -253,9 +271,11 @@ export function ResetPassword({ token }: { token: string }) {
       {error && (
         <p className="error" role="alert">
           {error}{" "}
-          <a href="/forgot-password" className="text-link">
-            Request a new link
-          </a>
+          {!invite && (
+            <a href="/forgot-password" className="text-link">
+              Request a new link
+            </a>
+          )}
         </p>
       )}
     </form>

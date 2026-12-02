@@ -6,9 +6,11 @@ function useStaffAction() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   async function send(body: object) {
     setBusy(true);
     setError("");
+    setNotice("");
     try {
       const r = await fetch("/api/admin/staff", {
         method: "POST",
@@ -17,6 +19,10 @@ function useStaffAction() {
       });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Could not update staff access.");
+      if (d.invited)
+        setNotice(
+          "Invitation sent. The link to set a password works for 7 days.",
+        );
       router.refresh();
       return true;
     } catch (e) {
@@ -26,10 +32,10 @@ function useStaffAction() {
       setBusy(false);
     }
   }
-  return { busy, error, send };
+  return { busy, error, notice, send };
 }
 export function StaffGrant() {
-  const { busy, error, send } = useStaffAction();
+  const { busy, error, notice, send } = useStaffAction();
   return (
     <form
       className="admin-filters"
@@ -41,6 +47,7 @@ export function StaffGrant() {
           await send({
             action: "GRANT",
             email: f.get("email"),
+            name: f.get("name") || undefined,
             role: f.get("role"),
           })
         )
@@ -48,8 +55,12 @@ export function StaffGrant() {
       }}
     >
       <label>
-        Account email
+        Email
         <input name="email" type="email" required />
+      </label>
+      <label>
+        Full name · optional
+        <input name="name" maxLength={120} autoComplete="off" />
       </label>
       <label>
         Role
@@ -64,6 +75,7 @@ export function StaffGrant() {
       <button className="button small" disabled={busy}>
         Give staff access
       </button>
+      {notice && <p role="status">{notice}</p>}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -76,12 +88,14 @@ export function StaffRowActions({
   userId,
   role,
   mfa,
+  invited = false,
 }: {
   userId: string;
   role: StaffRole;
   mfa: boolean;
+  invited?: boolean;
 }) {
-  const { busy, error, send } = useStaffAction();
+  const { busy, error, notice, send } = useStaffAction();
   const confirmThen = (message: string, body: object) => {
     if (window.confirm(message)) void send(body);
   };
@@ -117,6 +131,21 @@ export function StaffRowActions({
       >
         Sign out everywhere
       </button>
+      {invited && (
+        <button
+          type="button"
+          className="text-link"
+          disabled={busy}
+          onClick={() =>
+            confirmThen(
+              "Send a new invitation email? The earlier link stops working.",
+              { action: "RESEND_INVITE", userId },
+            )
+          }
+        >
+          Resend invitation
+        </button>
+      )}
       {mfa && (
         <button
           type="button"
@@ -145,6 +174,7 @@ export function StaffRowActions({
       >
         Remove access
       </button>
+      {notice && <small role="status">{notice}</small>}
       {error && (
         <p className="error" role="alert">
           {error}

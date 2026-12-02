@@ -79,6 +79,7 @@ export const AUTH_TEMPLATES = [
   "AUTH_RESET_PASSWORD",
   "AUTH_PHONE_CODE",
   "AUTH_PHONE_RESET_CODE",
+  "AUTH_STAFF_INVITE",
 ] as const;
 const AUTH_EXPIRY_MINUTES = 30;
 const REDACTED = "[removed after sending]";
