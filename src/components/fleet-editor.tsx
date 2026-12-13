@@ -6,6 +6,7 @@ import {
   VehicleCategoryField,
   VehiclePricingFields,
 } from "./vehicle-pricing-fields";
+import { isVehiclePhotoUrl } from "@/lib/vehicle-photos";
 export function FleetEditor({
   car,
   canDelete = false,
@@ -61,7 +62,8 @@ export function FleetEditor({
               name: f.get("name"),
               category: f.get("category"),
               seats: Number(f.get("seats")),
-              image: f.get("image"),
+              // Left out when uploaded photos set the main image.
+              image: f.get("image") ?? undefined,
               description: f.get("description"),
               status: f.get("status"),
               dailyRate: Math.round(Number(f.get("rate")) * 100),
@@ -140,10 +142,12 @@ export function FleetEditor({
           />
         </label>
         <VehiclePricingFields car={car} />
-        <label className="wide-field">
-          Vehicle image (HTTPS link or /images/… path)
-          <input name="image" required defaultValue={car.image} />
-        </label>
+        {!isVehiclePhotoUrl(car.image) && (
+          <label className="wide-field">
+            Photo link (HTTPS or /images/… path) · or use Photos to upload
+            <input name="image" required defaultValue={car.image} />
+          </label>
+        )}
         <label className="wide-field">
           Description
           <textarea

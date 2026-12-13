@@ -8,7 +8,8 @@ import { db } from "@/lib/db";
 import { session } from "@/lib/auth";
 import { isStaffRole } from "@/lib/auth-redirect";
 import { FavouriteButton } from "@/components/favourites";
-import { VehicleImage } from "@/components/vehicle-image";
+import { CarGallery } from "@/components/car-gallery";
+import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { money } from "@/lib/catalogue";
 import { documentSummary, documentsReady } from "@/lib/documents";
 import { privatePage, publicPage } from "@/lib/seo";
@@ -41,8 +42,16 @@ export default async function Detail({
 }) {
   const { slug } = await params;
   const q = await searchParams;
-  const car = await db.vehicle.findUnique({ where: { slug } });
+  const car = await db.vehicle.findUnique({
+    where: { slug },
+    include: {
+      photos: { orderBy: { position: "asc" }, select: { storageKey: true } },
+    },
+  });
   if (!car) notFound();
+  const photos = car.photos.length
+    ? car.photos.map((p) => vehiclePhotoUrl(p.storageKey))
+    : [car.image];
   const current = await session();
   const documents = current
     ? (
@@ -78,10 +87,12 @@ export default async function Detail({
         </div>
         <div className="detail-grid">
           <div className="reservation-car-summary">
-            <div className="reservation-car-photo">
-              <VehicleImage slug={car.slug} image={car.image} name={car.name} />
-              <FavouriteButton vehicleId={car.id} name={car.name} />
-            </div>
+            <CarGallery
+              slug={car.slug}
+              name={car.name}
+              photos={photos}
+              overlay={<FavouriteButton vehicleId={car.id} name={car.name} />}
+            />
             <p className="eyebrow">{car.category}</p>
             <h1>{car.name}</h1>
             <div className="car-summary-rate">

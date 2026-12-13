@@ -42,13 +42,17 @@ export function driverRateIssue(v: {
     ? "Add the daily rate with driver, or choose self-drive only."
     : null;
 }
-// HTTPS photo links, or images published with the website (/images/…).
+// HTTPS photo links, images published with the website (/images/…), or an
+// uploaded car photo (/car-photos/…).
 export const vehicleImageInput = z
   .string()
   .max(2000)
   .refine(
     (value) =>
       /^\/images\/[\w./-]+$/.test(value) ||
+      /^\/car-photos\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(
+        value,
+      ) ||
       (URL.canParse(value) && new URL(value).protocol === "https:"),
     "Use an HTTPS image link.",
   );

@@ -6,10 +6,12 @@ import {
   VehicleCategoryField,
   VehiclePricingFields,
 } from "./vehicle-pricing-fields";
+import { PHOTO_TYPES, uploadVehiclePhotos } from "./vehicle-photos";
+import { MAX_VEHICLE_PHOTOS } from "@/lib/vehicle-photos";
 export function VehicleCreate() {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | false>(false);
   const router = useRouter();
   return (
     <>
@@ -24,7 +26,7 @@ export function VehicleCreate() {
             className="stack admin-form-grid"
             onSubmit={async (e) => {
               e.preventDefault();
-              setBusy(true);
+              setBusy("Saving…");
               setError("");
               const f = new FormData(e.currentTarget);
               try {
@@ -39,7 +41,7 @@ export function VehicleCreate() {
                     dailyRate: Math.round(Number(f.get("rate")) * 100),
                     deposit: Math.round(Number(f.get("deposit")) * 100),
                     ...readPricingFields(f),
-                    image: f.get("image"),
+                    image: String(f.get("image") ?? "").trim() || undefined,
                     description: f.get("description"),
                     pickupPoints: String(f.get("pickupPoints"))
                       .split(/\r?\n/)
@@ -49,6 +51,25 @@ export function VehicleCreate() {
                 });
                 const d = await r.json();
                 if (!r.ok) throw new Error(d.error);
+                const files = (f.getAll("photos") as File[])
+                  .filter((x) => x.size)
+                  .slice(0, MAX_VEHICLE_PHOTOS);
+                if (files.length) {
+                  const { error } = await uploadVehiclePhotos(
+                    d.id,
+                    files,
+                    (done) =>
+                      setBusy(
+                        `Uploading photo ${done + 1} of ${files.length}…`,
+                      ),
+                  );
+                  if (error) {
+                    router.refresh();
+                    throw new Error(
+                      `The car was saved, but a photo failed. ${error} Add it again from the car's Photos button.`,
+                    );
+                  }
+                }
                 setOpen(false);
                 router.refresh();
               } catch (e) {
@@ -93,8 +114,12 @@ export function VehicleCreate() {
             </label>
             <VehiclePricingFields />
             <label>
-              Vehicle image (HTTPS link or /images/… path)
-              <input name="image" required />
+              Photos · the first one is the main photo
+              <input name="photos" type="file" accept={PHOTO_TYPES} multiple />
+            </label>
+            <label>
+              Or a photo link (HTTPS or /images/… path) · optional
+              <input name="image" />
             </label>
             <label>
               Description
@@ -109,13 +134,13 @@ export function VehicleCreate() {
                 defaultValue={"Accra · Airport pickup\nAccra · City pickup"}
               />
             </label>
-            <button className="button" disabled={busy}>
-              {busy ? "Saving…" : "Save vehicle"}
+            <button className="button" disabled={!!busy}>
+              {busy || "Save vehicle"}
             </button>
             <button
               type="button"
               className="button secondary"
-              disabled={busy}
+              disabled={!!busy}
               onClick={() => setOpen(false)}
             >
               Close

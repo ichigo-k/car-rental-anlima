@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PHOTO_PLACEHOLDER } from "./vehicle-photos";
 import { DEFAULT_PICKUP_POINTS, pickupPointsInput } from "./reservation";
 import {
   driverRateIssue,
@@ -22,7 +23,8 @@ export const vehicleInput = z
     seats: z.number().int().min(2).max(15),
     dailyRate: z.number().int().min(100).max(100000000),
     deposit: z.number().int().min(0).max(100000000),
-    image: vehicleImageInput,
+    // Optional: photos are usually uploaded after the car is created.
+    image: vehicleImageInput.default(PHOTO_PLACEHOLDER),
     description: z.string().min(10).max(2000),
     pickupPoints: pickupPointsInput.default(DEFAULT_PICKUP_POINTS),
   })

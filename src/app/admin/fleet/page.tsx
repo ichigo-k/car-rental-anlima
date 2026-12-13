@@ -3,6 +3,8 @@ import { VehicleCreate } from "@/components/vehicle-create";
 import { VehicleBlock } from "@/components/vehicle-block";
 import { VehicleImage } from "@/components/vehicle-image";
 import { FleetEditor } from "@/components/fleet-editor";
+import { VehiclePhotos } from "@/components/vehicle-photos";
+import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
 import { money } from "@/lib/catalogue";
@@ -23,6 +25,10 @@ export default async function FleetAdmin({
         where: { end: { gt: new Date() } },
         orderBy: { start: "asc" },
         take: 3,
+      },
+      photos: {
+        orderBy: { position: "asc" },
+        select: { id: true, storageKey: true },
       },
     },
   });
@@ -166,6 +172,14 @@ export default async function FleetAdmin({
                     excessKmFee: c.excessKmFee,
                   }}
                   canDelete={can(current.user.role, "vehicle.delete")}
+                />
+                <VehiclePhotos
+                  vehicleId={c.id}
+                  name={c.name}
+                  photos={c.photos.map((p) => ({
+                    id: p.id,
+                    url: vehiclePhotoUrl(p.storageKey),
+                  }))}
                 />
                 <VehicleBlock id={c.id} />
               </div>

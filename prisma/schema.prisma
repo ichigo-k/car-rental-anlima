@@ -119,7 +119,26 @@ model Vehicle {
   dailyKmAllowance Int?
   excessKmFee      Int?
   favourites       Favourite[]
+  photos           VehiclePhoto[]
   createdAt        DateTime       @default(now())
+}
+
+// Gallery photos shown on the car's page, in order; the first is the main
+// photo and is copied into Vehicle.image for cards and sharing previews.
+// Files are kept on the server disk (UPLOAD_DIR) and served at /car-photos/.
+model VehiclePhoto {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  storageKey  String   @unique
+  contentType String
+  size        Int
+  sha256      String
+  position    Int
+  uploadedBy  String
+  createdAt   DateTime @default(now())
+
+  @@index([vehicleId, position])
 }
 
 model Favourite {

@@ -1748,3 +1748,57 @@ tr.geofence-open td {
   margin-left: auto;
   color: #b42318;
 }
+
+/* Car photo manager */
+.vehicle-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.vehicle-photo-grid li {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.vehicle-photo-grid img {
+  width: 100%;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f3f6f8;
+}
+.vehicle-photo-main {
+  font-size: 13px;
+  font-weight: 600;
+  color: #067647;
+}
+.vehicle-photo-tools {
+  display: flex;
+  gap: 6px;
+}
+.vehicle-photo-tools button {
+  padding: 3px 9px;
+  border: 1px solid #d5dde3;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+.vehicle-photo-tools button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.vehicle-photo-tools .danger {
+  margin-left: auto;
+  color: #b42318;
+}
+.admin-form-actions label.button {
+  cursor: pointer;
+}
+.admin-form-actions label.button.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

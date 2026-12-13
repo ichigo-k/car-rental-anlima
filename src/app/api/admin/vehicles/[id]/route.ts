@@ -11,6 +11,7 @@ import {
 } from "@/lib/vehicle-options";
 import { can } from "@/lib/permissions";
 import { VERIFIED_PAYMENT } from "@/lib/refunds";
+import { deletePhotoFile } from "@/lib/photos";
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -84,6 +85,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
   const { id } = await params;
   try {
+    const photoKeys: string[] = [];
     const paused = await db.$transaction(
       async (tx) => {
         await tx.$queryRaw`SELECT id FROM "Vehicle" WHERE id = ${id} FOR UPDATE`;
@@ -156,6 +158,11 @@ export async function DELETE(
         await tx.geofenceState.deleteMany({ where: { vehicleId: id } });
         await tx.geofenceEvent.deleteMany({ where: { vehicleId: id } });
         await tx.vehicleBlock.deleteMany({ where: { vehicleId: id } });
+        for (const p of await tx.vehiclePhoto.findMany({
+          where: { vehicleId: id },
+          select: { storageKey: true },
+        }))
+          photoKeys.push(p.storageKey);
         await tx.vehicle.delete({ where: { id } });
         await tx.auditEvent.create({
           data: {
@@ -170,6 +177,8 @@ export async function DELETE(
       },
       { timeout: 20_000, maxWait: 10_000 },
     );
+    // Photo rows went with the car; their files are removed once it is gone.
+    for (const key of photoKeys) await deletePhotoFile(key);
     return NextResponse.json({ ok: true, paused });
   } catch (e) {
     return NextResponse.json(
