@@ -9,10 +9,8 @@ import {
 export function FleetEditor({
   car,
   canDelete = false,
-  booked = false,
 }: {
   canDelete?: boolean;
-  booked?: boolean;
   car: {
     id: string;
     name: string;
@@ -187,21 +185,10 @@ export function FleetEditor({
             type="button"
             className="text-link danger"
             disabled={busy}
-            title={
-              booked
-                ? "Cars with bookings cannot be deleted. Set the status to Inactive instead."
-                : undefined
-            }
             onClick={async () => {
-              if (booked) {
-                setError(
-                  "This car has bookings, so it cannot be deleted. Set its status to Inactive to hide it from customers.",
-                );
-                return;
-              }
               if (
                 !window.confirm(
-                  `Delete ${car.name} for good? This cannot be undone. Its date blocks and saved-car hearts go too.`,
+                  `Delete ${car.name} for good? This cannot be undone. Its date blocks, saved-car hearts and any cancelled or unpaid bookings go too. Cars with a rental or payment in their history cannot be deleted.`,
                 )
               )
                 return;
