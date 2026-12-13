@@ -24,6 +24,7 @@ export default async function FleetAdmin({
         orderBy: { start: "asc" },
         take: 3,
       },
+      _count: { select: { bookings: true } },
     },
   });
   const status = ["AVAILABLE", "MAINTENANCE", "INACTIVE"].includes(
@@ -165,6 +166,8 @@ export default async function FleetAdmin({
                     dailyKmAllowance: c.dailyKmAllowance,
                     excessKmFee: c.excessKmFee,
                   }}
+                  canDelete={can(current.user.role, "vehicle.delete")}
+                  booked={c._count.bookings > 0}
                 />
                 <VehicleBlock id={c.id} />
               </div>

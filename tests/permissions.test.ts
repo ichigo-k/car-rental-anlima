@@ -18,6 +18,8 @@ test("keeps GPS, staff access and finance apart", () => {
   assert.ok(can("MANAGER", "gps.immobilise"));
   assert.ok(!can("FLEET", "gps.immobilise"));
   assert.ok(!can("AGENT", "gps.immobilise"));
+  assert.ok(can("MANAGER", "vehicle.delete"));
+  assert.ok(!can("FLEET", "vehicle.delete"));
 });
 test("only booking staff can change a booking's car or dates", async () => {
   const { allowed } = await import("../src/lib/booking-lifecycle");

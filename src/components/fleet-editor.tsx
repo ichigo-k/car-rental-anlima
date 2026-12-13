@@ -8,7 +8,11 @@ import {
 } from "./vehicle-pricing-fields";
 export function FleetEditor({
   car,
+  canDelete = false,
+  booked = false,
 }: {
+  canDelete?: boolean;
+  booked?: boolean;
   car: {
     id: string;
     name: string;
@@ -178,6 +182,50 @@ export function FleetEditor({
         >
           Cancel
         </button>
+        {canDelete && (
+          <button
+            type="button"
+            className="text-link danger"
+            disabled={busy}
+            title={
+              booked
+                ? "Cars with bookings cannot be deleted. Set the status to Inactive instead."
+                : undefined
+            }
+            onClick={async () => {
+              if (booked) {
+                setError(
+                  "This car has bookings, so it cannot be deleted. Set its status to Inactive to hide it from customers.",
+                );
+                return;
+              }
+              if (
+                !window.confirm(
+                  `Delete ${car.name} for good? This cannot be undone. Its date blocks and saved-car hearts go too.`,
+                )
+              )
+                return;
+              setBusy(true);
+              setError("");
+              const r = await fetch(`/api/admin/vehicles/${car.id}`, {
+                method: "DELETE",
+              }).catch(() => null);
+              const d = await r?.json().catch(() => null);
+              setBusy(false);
+              if (!r?.ok) {
+                setError(d?.error ?? "Could not delete this car.");
+                return;
+              }
+              if (d?.paused?.length)
+                window.alert(
+                  `${car.name} is deleted. Paused because it covered only this car: ${d.paused.join(", ")}.`,
+                );
+              router.refresh();
+            }}
+          >
+            Delete car
+          </button>
+        )}
       </div>
       {error && (
         <p className="error" role="alert">

@@ -18,6 +18,7 @@ const grants = {
   "customer.read": ["ADMIN", "MANAGER", "AGENT"],
   "enquiry.read": ["ADMIN", "MANAGER", "AGENT"],
   "vehicle.write": ["ADMIN", "MANAGER", "FLEET"],
+  "vehicle.delete": ["ADMIN", "MANAGER"],
   "gps.view": ["ADMIN", "MANAGER", "FLEET"],
   "gps.geofence.manage": ["ADMIN", "MANAGER", "FLEET"],
   "gps.immobilise": ["ADMIN", "MANAGER"],
