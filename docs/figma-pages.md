@@ -22,5 +22,5 @@ Run `npm run test:contact` against a running local app to check validation, orig
 
 The main navigation follows Figma node `33:6`: Home, Cars, How It Works, About Us and Contact, plus Book a Car. Saved cars and account links are not in the Figma navigation; they appear in the mobile menu and the footer. About Us and Contact open dedicated pages.
 
-Featured Cars shows the four oldest available vehicles from the database rather than the fixed Figma photographs. Detailed vehicle cards show the daily rate on the photo badge and the vehicle deposit as the Figma “Down Payment”.
+Featured Cars shows the four oldest available vehicles from the database rather than the fixed Figma photographs. Detailed vehicle cards show the daily rate on the photo badge and the vehicle deposit labelled “Security Deposit” (the Figma design called it “Down Payment”).
 Loose frames elsewhere on the Figma canvas are working drafts of these five pages and are not separate screens.
