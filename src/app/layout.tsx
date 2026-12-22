@@ -10,6 +10,7 @@ import "./marketing-pages.css";
 import "./polish.css";
 import "./home.css";
 import "./consent.css";
+import "./account.css";
 import { FavouritesProvider } from "@/components/favourites";
 import { BookingTour } from "@/components/booking-tour";
 import { ChatWidget } from "@/components/chat-widget";

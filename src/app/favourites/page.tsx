@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CustomerShell } from "@/components/customer-shell";
 import { VehicleCard } from "@/components/vehicle-card";
+import { AccountEmpty } from "@/components/account-empty";
+import { BRAND_PHOTOS } from "@/lib/showcase";
 import { session } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { isStaffRole } from "@/lib/auth-redirect";
@@ -24,15 +25,11 @@ export default async function Favourites() {
       email={current.user.email}
       active="favourites"
     >
-      <div className="customer-page">
-        <div className="page-heading">
-          <p className="account-breadcrumb">Account / Favourite cars</p>
+      <div className="acct-page">
+        <header className="acct-head">
           <h1>Your favourite cars.</h1>
           <p>A shortlist for your next journey.</p>
-          <Link className="text-link" href="/bookings">
-            View my reservations
-          </Link>
-        </div>
+        </header>
         {favourites.length ? (
           <div className="fleet-grid">
             {favourites.map((f) => (
@@ -40,13 +37,12 @@ export default async function Favourites() {
             ))}
           </div>
         ) : (
-          <div className="empty">
-            <h2>A little inspiration for the road.</h2>
-            <p>Tap the heart on a car to save it here.</p>
-            <Link className="button" href="/fleet">
-              Explore cars
-            </Link>
-          </div>
+          <AccountEmpty
+            title="A little inspiration for the road."
+            text="Tap the heart on a car to save it here."
+            action="Explore cars"
+            photo={BRAND_PHOTOS.sunset}
+          />
         )}
       </div>
     </CustomerShell>

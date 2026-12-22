@@ -9,6 +9,74 @@ import {
   IdentificationCard,
 } from "./icons";
 import { SignOut } from "./sign-out";
+
+const nav = [
+  ["bookings", "/bookings", "My reservations", CalendarBlank],
+  ["favourites", "/favourites", "Favourite cars", Car],
+  ["documents", "/account/documents", "My documents", IdentificationCard],
+] as const;
+
+type Active = "bookings" | "favourites" | "documents";
+
+// The sidebar is static apart from the profile, so the loading screens can
+// show it at once and only the profile waits for the account.
+export function AccountSidebar({
+  active,
+  me,
+}: {
+  active: Active;
+  me?: { name: string; email: string };
+}) {
+  return (
+    <aside className="acct-side">
+      <Link href="/" className="acct-logo" aria-label="Anlima home">
+        <Image
+          src="/images/figma/home-imgImage2.png"
+          alt="ANLIMA Car Rental"
+          width={235}
+          height={117}
+        />
+      </Link>
+      <nav className="acct-nav" aria-label="Account navigation">
+        {nav.map(([key, href, label, Icon]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={active === key ? "page" : undefined}
+          >
+            <Icon size={20} aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+        <Link href="/policies">
+          <ShieldCheck size={20} aria-hidden="true" />
+          Rental guide
+        </Link>
+      </nav>
+      {me ? (
+        <div className="acct-me">
+          <span className="acct-avatar" aria-hidden="true">
+            {me.name.slice(0, 1).toUpperCase()}
+          </span>
+          <div>
+            <strong>{me.name}</strong>
+            <small>{me.email}</small>
+          </div>
+          <SignOut />
+        </div>
+      ) : (
+        <div className="acct-me" aria-hidden="true">
+          <span className="acct-avatar acct-sk" />
+          <div>
+            <span className="acct-sk acct-sk-line" style={{ width: "70%" }} />
+            <span className="acct-sk acct-sk-line" style={{ width: "100%" }} />
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
 export function CustomerShell({
   name,
   email,
@@ -17,73 +85,17 @@ export function CustomerShell({
 }: {
   name: string;
   email: string;
-  active: "bookings" | "favourites" | "documents";
+  active: Active;
   children: ReactNode;
 }) {
   return (
-    <div className="customer-workspace">
-      <aside className="account-sidebar">
-        <Link href="/" className="design-brand" aria-label="Anlima home">
-          <Image
-            src="/images/figma/home-imgImage2.png"
-            alt="ANLIMA Car Rental"
-            width={235}
-            height={117}
-          />
-        </Link>
-        <Link href="/fleet" className="sidebar-browse">
-          Explore the fleet <ArrowUpRight size={16} />
-        </Link>
-        <nav aria-label="Account navigation">
-          <Link
-            href="/bookings"
-            aria-current={active === "bookings" ? "page" : undefined}
-          >
-            <CalendarBlank size={20} />
-            My reservations
-          </Link>
-          <Link
-            href="/favourites"
-            aria-current={active === "favourites" ? "page" : undefined}
-          >
-            <Car size={20} />
-            Favourite cars
-          </Link>
-          <Link
-            href="/account/documents"
-            aria-current={active === "documents" ? "page" : undefined}
-          >
-            <IdentificationCard size={20} />
-            My documents
-          </Link>
-          <Link href="/policies">
-            <ShieldCheck size={20} />
-            Rental guide
-          </Link>
-        </nav>
-        <div className="sidebar-help">
-          <h3>Ready for a change of scenery?</h3>
-          <p>Your next drive is a few steps away.</p>
-          <Link href="/fleet">
-            Find a car <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        <div className="sidebar-profile">
-          <span className="profile-initial">
-            {name.slice(0, 1).toUpperCase()}
-          </span>
-          <div>
-            <strong>{name}</strong>
-            <small>{email}</small>
-          </div>
-        </div>
-        <SignOut />
-      </aside>
-      <main className="account-main">
-        <div className="account-topbar">
-          <span>Your Anlima account</span>
-          <Link href="/fleet">
-            Book another journey <ArrowUpRight size={16} />
+    <div className="customer-workspace acct">
+      <AccountSidebar active={active} me={{ name, email }} />
+      <main className="acct-main">
+        <div className="acct-topbar">
+          <Link href="/">Back to site</Link>
+          <Link href="/fleet" className="acct-topbar-cta">
+            Book another journey <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>
         {children}

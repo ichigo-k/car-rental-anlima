@@ -5,7 +5,12 @@ import { ReservationPayment } from "@/components/reservation-payment";
 import { CancelBooking } from "@/components/cancel-booking";
 import { ReviewForm } from "@/components/review-form";
 import { REVIEWABLE_STATUSES, shortName } from "@/lib/reviews";
-import { VehicleImage } from "@/components/vehicle-image";
+import Image from "next/image";
+import { VehicleImage, vehicleImageSrc } from "@/components/vehicle-image";
+import { CarPhoto } from "@/components/car-photo";
+import { AccountEmpty } from "@/components/account-empty";
+import { ArrowUpRight } from "@/components/icons";
+import { BRAND_PHOTOS } from "@/lib/showcase";
 import { session } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { documentSummary } from "@/lib/documents";
@@ -66,6 +71,39 @@ export default async function Bookings({
       select: { kind: true, status: true },
     }),
   ]);
+  const upcoming = bookings
+    .filter((b) => !isHistory(b))
+    .sort((a, b) => a.pickup.getTime() - b.pickup.getTime());
+  const firstName = current.user.name.split(" ")[0];
+  const when = (d: Date) =>
+    d.toLocaleString("en-GB", {
+      timeZone: "Africa/Accra",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  // The hero follows what needs attention: a payment, then the next trip.
+  const focus = pending[0] ?? upcoming[0];
+  const heroCar = focus?.vehicle;
+  const hero = pending[0]
+    ? {
+        lead: `Your ${pending[0].vehicle.name} is on hold. Finish paying to lock in ${when(pending[0].pickup)}.`,
+        cta: "Complete payment",
+        href: "#reservations",
+      }
+    : upcoming[0]
+      ? {
+          lead: `${upcoming[0].vehicle.name}, pickup ${when(upcoming[0].pickup)} · ${upcoming[0].location}.`,
+          cta: "View reservation",
+          href: "#reservations",
+        }
+      : {
+          lead: "Choose a car, pick your dates, and we’ll take it from there.",
+          cta: "Find a car",
+          href: "/fleet",
+        };
   // Remind customers with a trip ahead to upload or replace documents.
   const docs = documentSummary(documents);
   const docsNeeded =
@@ -79,12 +117,33 @@ export default async function Bookings({
       email={current.user.email}
       active="bookings"
     >
-      <div className="customer-page">
-        <div className="page-heading">
-          <p className="account-breadcrumb">Account / Overview</p>
-          <h1>Hello, {current.user.name.split(" ")[0]}.</h1>
-          <p>Your reservations, all in one place.</p>
-        </div>
+      <div className="acct-page">
+        <section className="acct-hero" aria-labelledby="acct-hero-title">
+          <div className="acct-hero-photo">
+            {heroCar ? (
+              <CarPhoto
+                src={vehicleImageSrc(heroCar.slug, heroCar.image)}
+                alt={heroCar.name}
+              />
+            ) : (
+              <Image
+                src={BRAND_PHOTOS.sunset.src}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 900px) 100vw, 1120px"
+                style={{ objectPosition: BRAND_PHOTOS.sunset.position }}
+              />
+            )}
+          </div>
+          <div className="acct-hero-copy">
+            <h1 id="acct-hero-title">Hello, {firstName}.</h1>
+            <p>{hero.lead}</p>
+            <Link className="acct-hero-cta" href={hero.href}>
+              {hero.cta} <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
         {docsNeeded && (
           <p className="notice">
             Upload both sides of your driving licence and Ghana Card before
@@ -92,30 +151,17 @@ export default async function Bookings({
             <Link href="/account/documents">Go to My documents</Link>
           </p>
         )}
-        <div className="account-summary-grid">
-          <div className="account-summary navy-tile">
-            <span>Awaiting payment</span>
-            <strong>{pending.length}</strong>
-            <p>
-              {pending.length
-                ? "Complete payment below to confirm your car."
-                : "You’re all caught up. Plan your next drive."}
-            </p>
-            <a href="#reservations">View reservations →</a>
-          </div>
-          <div className="account-summary">
-            <span>Your journeys</span>
-            <strong>{bookings.filter((b) => !isHistory(b)).length}</strong>
-            <p>Current and upcoming reservations</p>
-            <Link href="/fleet">Explore the fleet →</Link>
-          </div>
-          <div className="account-summary gold-tile">
-            <span>Saved for the road</span>
-            <strong>{favouriteCount}</strong>
-            <p>Your favourite cars, ready when you are.</p>
-            <Link href="/favourites">See favourite cars →</Link>
-          </div>
-        </div>
+        <nav className="acct-glance" aria-label="Your account at a glance">
+          <a href="#reservations">
+            <b>{pending.length}</b> awaiting payment
+          </a>
+          <Link href="/bookings?view=upcoming#reservations">
+            <b>{upcoming.length}</b> current &amp; upcoming
+          </Link>
+          <Link href="/favourites">
+            <b>{favouriteCount}</b> saved cars
+          </Link>
+        </nav>
         {paymentState === "verified" && paidBooking && (
           <TrackOnView
             name="booking-confirmed"
@@ -144,7 +190,7 @@ export default async function Bookings({
               the countdown below to confirm your car.
             </p>
           )}
-        <div className="reservations-title" id="reservations">
+        <div className="acct-section-head" id="reservations">
           <h2>My reservations</h2>
           <Link className="text-link" href="/fleet">
             Find a car →
@@ -166,21 +212,20 @@ export default async function Bookings({
           ))}
         </nav>
         {!visible.length ? (
-          <div className="empty">
-            <h2>
-              {bookings.length
+          <AccountEmpty
+            title={
+              bookings.length
                 ? "No reservations in this view."
-                : "Your next journey is waiting."}
-            </h2>
-            <p>
-              {bookings.length
+                : "Your next journey is waiting."
+            }
+            text={
+              bookings.length
                 ? "Try another tab or start planning your next trip."
-                : "Choose a car, tell us your plans, and we’ll take it from there."}
-            </p>
-            <Link href="/fleet" className="button">
-              Explore the fleet
-            </Link>
-          </div>
+                : "Choose a car, tell us your plans, and we’ll take it from there."
+            }
+            action="Explore the fleet"
+            photo={BRAND_PHOTOS.skyline}
+          />
         ) : (
           <div className="booking-list">
             {visible.map((b) => (
@@ -209,7 +254,7 @@ export default async function Bookings({
                       ? ` · Ghana Card ending ${b.ghanaCardLast4}`
                       : ""}
                   </p>
-                  <span className="status">
+                  <span className="status" data-status={b.status}>
                     {b.status === "PENDING_PAYMENT" &&
                     b.holdExpiresAt < new Date()
                       ? "PAYMENT HOLD EXPIRED"
