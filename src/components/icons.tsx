@@ -19,4 +19,9 @@ export {
   Clock,
   NavigationArrow,
   IdentificationCard,
+  CarProfile,
+  Jeep,
+  Truck,
+  Briefcase,
+  SquaresFour,
 } from "@phosphor-icons/react";

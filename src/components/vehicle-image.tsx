@@ -22,7 +22,9 @@ export function VehicleImage({
       ? `/images/figma/${modelImages[slug]}`
       : image;
   return (
-    <div className={`vehicle-image ${className}`}>
+    <div
+      className={`vehicle-image ${source.includes("photo-coming-soon") ? "is-placeholder" : ""} ${className}`}
+    >
       <img src={source} alt={name} loading="lazy" />
     </div>
   );

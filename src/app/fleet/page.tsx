@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { CardGridSkeleton, ReviewsSkeleton } from "@/components/skeletons";
 import { SectionHeading } from "@/components/marketing-sections";
 import { Header, Footer } from "@/components/header";
 import { FleetBrowser } from "@/components/fleet-browser";
@@ -16,7 +18,60 @@ export const metadata: Metadata = publicPage(
   "Browse ANLIMA's rental cars in Accra: saloons, SUVs, pickups and executive cars, self-drive or with a driver. Check availability and daily rates online.",
   "/fleet",
 );
+// The hero, search, copy and footer are sent at once; the car list, the
+// featured cars and the reviews each stream in behind their own placeholder.
 export const dynamic = "force-dynamic";
+async function Catalogue({ category }: { category?: string }) {
+  const cars = await db.vehicle.findMany({
+    where: { status: "AVAILABLE" },
+    orderBy: { dailyRate: "asc" },
+  });
+  return (
+    <FleetBrowser
+      key={category ?? ""}
+      cars={cars}
+      query=""
+      initialCategory={category}
+    />
+  );
+}
+async function Featured() {
+  const featured = await db.vehicle.findMany({
+    where: { status: "AVAILABLE" },
+    orderBy: { createdAt: "asc" },
+    take: 4,
+  });
+  if (!featured.length) return null;
+  return (
+    <section className="design-featured">
+      <div className="design-container">
+        <SectionHeading eyebrow="OUR SELECTION" title="Featured Cars">
+          Explore a selection of vehicles suited to different journeys,
+          <br />
+          from everyday city drives to family outings and premium travel.
+          Compare your options and find the right car for your next trip.
+        </SectionHeading>
+        <div className="fleet-grid">
+          {featured.map((car) => (
+            <VehicleCard car={car} detailed key={car.id} />
+          ))}
+        </div>
+        <Link className="button" href="#browse">
+          Explore All Cars
+          <img
+            src="/images/figma/cars-imgVector.svg"
+            alt=""
+            width="14"
+            height="10.8338"
+          />
+        </Link>
+      </div>
+    </section>
+  );
+}
+async function Reviews() {
+  return <Testimonials reviews={await publicReviews(db)} />;
+}
 export default async function Fleet({
   searchParams,
 }: {
@@ -26,16 +81,6 @@ export default async function Fleet({
   // Searches made before results had their own page.
   if (q.pickup || q.returnAt)
     redirect(`/search?${new URLSearchParams(q as Record<string, string>)}`);
-  const cars = await db.vehicle.findMany({
-    where: { status: "AVAILABLE" },
-    orderBy: { dailyRate: "asc" },
-  });
-  const reviews = await publicReviews(db);
-  const featured = await db.vehicle.findMany({
-    where: { status: "AVAILABLE" },
-    orderBy: { createdAt: "asc" },
-    take: 4,
-  });
   return (
     <>
       <section className="design-hero cars-hero">
@@ -75,40 +120,17 @@ export default async function Fleet({
                 selected car.
               </p>
             </div>
-            <FleetBrowser
+            <Suspense
               key={q.category ?? ""}
-              cars={cars}
-              query=""
-              initialCategory={q.category}
-            />
+              fallback={<CardGridSkeleton count={8} />}
+            >
+              <Catalogue category={q.category} />
+            </Suspense>
           </div>
         </section>
-        {featured.length > 0 && (
-          <section className="design-featured">
-            <div className="design-container">
-              <SectionHeading eyebrow="OUR SELECTION" title="Featured Cars">
-                Explore a selection of vehicles suited to different journeys,
-                <br />
-                from everyday city drives to family outings and premium travel.
-                Compare your options and find the right car for your next trip.
-              </SectionHeading>
-              <div className="fleet-grid">
-                {featured.map((car) => (
-                  <VehicleCard car={car} detailed key={car.id} />
-                ))}
-              </div>
-              <Link className="button" href="#browse">
-                Explore All Cars
-                <img
-                  src="/images/figma/cars-imgVector.svg"
-                  alt=""
-                  width="14"
-                  height="10.8338"
-                />
-              </Link>
-            </div>
-          </section>
-        )}
+        <Suspense fallback={null}>
+          <Featured />
+        </Suspense>
         <section className="design-confidence">
           <Image
             className="confidence-background"
@@ -139,7 +161,9 @@ export default async function Fleet({
             </Link>
           </div>
         </section>
-        <Testimonials reviews={reviews} />
+        <Suspense fallback={<ReviewsSkeleton />}>
+          <Reviews />
+        </Suspense>
       </main>
       <Footer />
     </>

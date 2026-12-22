@@ -212,7 +212,7 @@ h2 {
     color: #012d5a;
   }
   .design-header nav a[aria-current="page"] {
-    color: #b18a22;
+    color: #6b5006;
   }
   .design-header .button,
   .restored-hero .design-header .button {
@@ -269,8 +269,34 @@ h2 {
 }
 .design-header .mobile-nav .customer-links {
   flex-direction: column;
-  align-items: flex-start;
-  gap: 15px;
+  align-items: stretch;
+  gap: 0;
+}
+/* Phone menu: every entry is a full-width row at least 44px tall. */
+.design-header .mobile-nav nav {
+  gap: 0;
+}
+.design-header .mobile-nav nav a,
+.design-header .mobile-nav .customer-links > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.design-header .mobile-nav .customer-links span {
+  display: inline;
+}
+@media (pointer: coarse) {
+  .design-search input,
+  .design-search select {
+    min-height: 32px;
+    line-height: 32px;
+  }
+  .forgot-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 /* Homepage hero. On larger screens the photo fills the hero behind the text;
    on phones the text comes first, the whole car sits below it, and the

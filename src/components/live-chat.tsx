@@ -1,8 +1,10 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useConsent } from "@/lib/consent";
 // Tawk.to live chat with ANLIMA staff (free plan). Loads only when both IDs
-// are set, and stays hidden on staff pages.
+// are set and the visitor has allowed it in the cookie banner, and stays
+// hidden on staff pages.
 type TawkApi = {
   hideWidget?: () => void;
   showWidget?: () => void;
@@ -24,7 +26,8 @@ export function LiveChat({
   widgetId?: string;
 }) {
   const path = usePathname();
-  const ready = !!propertyId && !!widgetId;
+  const allowed = useConsent()?.chat === true;
+  const ready = !!propertyId && !!widgetId && allowed;
   useEffect(() => {
     if (!ready || hiddenOn(path)) return;
     if (document.getElementById("tawk-script")) return;

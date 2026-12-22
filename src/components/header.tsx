@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AccountLinks } from "./favourites";
 import { StartTourButton } from "./booking-tour";
+import { CookieSettingsButton } from "./cookie-consent";
 const links = [
   ["/", "Home"],
   ["/fleet", "Cars"],
@@ -81,9 +82,13 @@ export function Footer() {
           </Link>
           <p>Drive with Confidence.</p>
           <p>
-            Your journey starts here. Find the right car for your needs and
-            enjoy a convenient car rental experience with ANLIMA.
+            Car rental in Accra: self-drive or chauffeur-driven, with clear
+            daily rates in Cedis and secure online booking.
           </p>
+          <address className="footer-contact">
+            <span>Cantonments, Accra, Ghana</span>
+            <Link href="/contact">Call, WhatsApp or email us</Link>
+          </address>
         </div>
         <div>
           <h3>QUICK LINKS</h3>
@@ -94,20 +99,20 @@ export function Footer() {
           ))}
         </div>
         <div>
-          <h3>YOUR JOURNEY</h3>
+          <h3>YOUR RENTAL</h3>
           <StartTourButton className="text-link footer-tour">
-            How to book (guided tour)
+            How to Book
           </StartTourButton>
           <Link href="/favourites">Saved cars</Link>
           <Link href="/bookings">My bookings</Link>
           <Link href="/policies">Rental guide</Link>
-          <span>Accra, Ghana</span>
         </div>
         <div>
           <h3>Legal</h3>
-          <Link href="/policies">Privacy Policy</Link>
+          <Link href="/policies#privacy">Privacy Policy</Link>
           <Link href="/policies">Terms & Conditions</Link>
           <Link href="/policies">Cancellation Policy</Link>
+          <CookieSettingsButton className="text-link footer-tour" />
         </div>
       </div>
       <div className="design-footer-bottom">
