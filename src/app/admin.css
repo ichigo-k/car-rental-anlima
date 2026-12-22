@@ -1748,3 +1748,45 @@ tr.geofence-open td {
   margin-left: auto;
   color: #b42318;
 }
+
+/* ---------- Admin loading placeholders ---------- */
+.sk-eyebrow { width: 90px; height: 12px; margin-bottom: 14px; border-radius: 6px; }
+.sk-admin-btn { width: 150px; height: 42px; border-radius: 999px; flex: none; }
+.sk-attention-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.sk-attention-card { height: 96px; border-radius: 16px; }
+.sk-admin-panel, .sk-booking-card, .sk-admin-car-card {
+  display: grid; gap: 12px; margin-bottom: 16px; padding: 20px;
+  border: 1px solid #e3e9f0; border-radius: 16px; background: #fff;
+}
+.sk-admin-panel .skeleton-line { margin-bottom: 4px; }
+.sk-table-header { display: flex; gap: 4%; padding-bottom: 12px; border-bottom: 1px solid #eef2f6; }
+.sk-th { height: 12px; border-radius: 6px; }
+.sk-table-row { height: 44px; border-radius: 10px; }
+.sk-admin-filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 18px; }
+.sk-filter-input { flex: 1 1 260px; height: 44px; border-radius: 12px; }
+.sk-filter-select { width: 180px; height: 44px; border-radius: 12px; }
+.sk-filter-btn { width: 110px; height: 44px; border-radius: 999px; }
+.sk-booking-card-head { display: flex; align-items: center; gap: 16px; }
+.sk-booking-ref { width: 110px; height: 16px; border-radius: 8px; }
+.sk-booking-name { height: 20px; border-radius: 8px; }
+.sk-status-badge { width: 96px; height: 24px; border-radius: 999px; }
+.sk-total { width: 90px; height: 24px; margin-left: auto; border-radius: 8px; }
+.sk-booking-card-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.sk-info-col { display: grid; gap: 8px; }
+.sk-info-label { width: 50%; height: 11px; border-radius: 6px; }
+.sk-info-value { width: 85%; height: 16px; border-radius: 8px; }
+.sk-fleet-counts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.sk-fleet-count-tab { width: 120px; height: 38px; border-radius: 999px; }
+.sk-admin-car-summary { display: grid; grid-template-columns: 150px minmax(0, 1fr) 140px; gap: 20px; align-items: center; }
+.sk-car-thumb { height: 96px; border-radius: 12px; }
+.sk-car-meta { display: grid; gap: 10px; }
+.sk-car-price-col { display: grid; gap: 10px; justify-items: end; }
+.sk-price-line { width: 100px; height: 24px; border-radius: 8px; }
+@media (max-width: 760px) {
+  .sk-attention-row, .sk-booking-card-info { grid-template-columns: minmax(0, 1fr); }
+  .sk-admin-car-summary { grid-template-columns: 100px minmax(0, 1fr); }
+  .sk-car-price-col { display: none; }
+  .sk-booking-card-head { flex-wrap: wrap; }
+}
+.admin-top > div:has(> .sk-eyebrow),
+.admin-top > .skeleton-title { flex: 1 1 auto; min-width: 0; }

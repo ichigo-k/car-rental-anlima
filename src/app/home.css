@@ -1,0 +1,984 @@
+/* Homepage world (see .impeccable/surfaces/src-app-page-tsx.md) plus the
+   car cards, testimonials and footer it shares with other pages.
+   Loaded last so these rules settle the older layered styles above. */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Shared: search fields ---------- */
+.design-search select,
+.design-search input,
+.design-search .date-field span.date-hint {
+  color: #475569;
+}
+/* One calendar icon per field: the label's own. The browser's picker button
+   is invisible but covers the whole input, so a tap anywhere opens it. */
+.design-search input[type="datetime-local"] {
+  position: relative;
+}
+.design-search input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ---------- Shared: car cards ---------- */
+.design-vehicle,
+.design-vehicle:hover,
+.design-vehicle:focus-within,
+.design-vehicle:focus-visible {
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  transform: none;
+}
+.design-vehicle {
+  transition: border-color 200ms ease-out;
+}
+.design-vehicle:hover,
+.design-vehicle:focus-within {
+  border-color: #94a3b8;
+}
+.design-vehicle .vehicle-image {
+  aspect-ratio: 5 / 3;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.design-vehicle .vehicle-image img,
+.design-vehicle:hover .vehicle-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: none;
+}
+.design-vehicle .vehicle-image.is-placeholder {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+.design-vehicle .vehicle-image.is-placeholder img {
+  object-fit: cover;
+}
+.design-vehicle .vehicle-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.chauffeur-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border: 1px solid #c5dff9;
+  border-radius: 999px;
+  background: #eaf5ff;
+  color: #012d5a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.design-vehicle .vehicle-bottom {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+
+/* ---------- Shared: testimonials ---------- */
+.design-testimonials {
+  background: #f8fafc;
+  margin: 0;
+  padding: 80px 24px;
+  overflow: visible;
+}
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 380px));
+  justify-content: center;
+  gap: 24px;
+  max-width: 1232px;
+  margin: 0 auto;
+}
+.testimonial-grid figure {
+  margin: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #0f172a;
+}
+.testimonial-grid blockquote {
+  margin: 14px 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.testimonial-grid figcaption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.testimonial-grid figcaption > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #eaf5ff;
+  color: #012d5a;
+  font-size: 16px;
+}
+.testimonial-grid small {
+  display: block;
+  margin-top: 2px;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 400;
+}
+.testimonial-grid .testimonial-stars {
+  color: #b18a22;
+}
+.testimonial-grid .testimonial-stars > span {
+  color: #cbd5e1;
+}
+
+/* ---------- Shared: FAQ and footer ---------- */
+.faq-list details {
+  margin-bottom: 16px;
+}
+.faq-list details:last-child {
+  margin-bottom: 0;
+}
+@supports (interpolate-size: allow-keywords) {
+  .faq-list {
+    interpolate-size: allow-keywords;
+  }
+  .faq-list details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 260ms allow-discrete;
+  }
+  .faq-list details[open]::details-content {
+    block-size: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-list details::details-content {
+    transition: none;
+  }
+}
+.design-footer {
+  padding-top: 64px;
+  padding-bottom: 32px;
+}
+.design-footer-grid {
+  min-height: 0;
+}
+.design-footer-bottom {
+  margin-top: 40px;
+  padding-top: 24px;
+}
+.footer-contact {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+  font-style: normal;
+}
+.footer-contact a {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* =========================================================
+   Homepage
+   ========================================================= */
+.home-v2 {
+  --ink: #0a1628;
+  --navy: #012d5a;
+  --tint: #eef3f9;
+  --gold: #e3a51f;
+  --muted: #4b5a6b;
+  --rule: #dde4ec;
+  background: #fff;
+  color: var(--ink);
+}
+.home-v2 h1,
+.home-v2 h2,
+.home-v2 .hv-facts strong {
+  font-family: var(--font-display), "Poppins", sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.home-v2 > section:not(.hv-photo-hero) {
+  max-width: 1328px;
+  margin-inline: auto;
+  padding: 96px 48px 0;
+}
+
+/* Header: ruled nav links, as on the reference */
+.home-v2 .design-header {
+  height: 88px;
+  max-width: 1328px;
+  padding-inline: 48px;
+}
+.home-v2 .design-header > nav a {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  min-width: 88px;
+}
+.home-v2 .design-header > nav a[aria-current="page"] {
+  border-top-color: var(--ink);
+  color: var(--ink);
+}
+.home-v2 .design-header > nav a::after {
+  display: none;
+}
+.home-v2 .design-header .button {
+  border-radius: 999px;
+  background: var(--navy);
+}
+
+/* Pills */
+.hv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 180ms ease-out,
+    color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.hv-pill-solid {
+  background: var(--navy);
+  color: #fff;
+}
+.hv-pill-solid:hover {
+  background: var(--ink);
+}
+.hv-pill-line {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+.hv-pill-line:hover {
+  background: var(--ink);
+  color: #fff;
+}
+.hv-pill-light {
+  border: 1.5px solid #ffffff66;
+  color: #fff;
+}
+.hv-pill-light:hover {
+  background: #fff;
+  color: var(--navy);
+}
+.hv-pill-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+.hv-pill-gold:hover {
+  background: #f0bb3c;
+}
+
+/* ---------- Hero: the full-bleed road photo ---------- */
+.home-v2 > .hv-photo-hero {
+  max-width: none;
+  height: clamp(700px, 100svh, 860px);
+  background: #eaf5ff;
+}
+/* A soft sky-coloured wash behind the copy so it reads on any part of the
+   photo; the car on the right stays untouched. */
+.hv-photo-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(234, 245, 255, 0.94) 0%,
+    rgba(234, 245, 255, 0.78) 30%,
+    rgba(234, 245, 255, 0) 56%
+  );
+}
+.hv-photo-hero .design-header {
+  z-index: 3;
+}
+.hv-photo-hero .design-hero-media {
+  animation: hv-settle 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Wide screens: slide the car right so it clears the copy, and fade the
+   photo's left edge into the sky colour behind it. */
+@media (min-width: 1101px) {
+  .home-v2 .hv-photo-hero .design-hero-photo {
+    width: 106% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    left: 22% !important;
+    top: 0 !important;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  }
+}
+@keyframes hv-settle {
+  from {
+    transform: scale(1.05);
+  }
+}
+.home-v2 .hv-photo-hero .design-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 1328px;
+  margin-inline: auto;
+  padding: 188px 48px 0;
+  animation: hv-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+@keyframes hv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.home-v2 .hv-photo-hero h1 {
+  max-width: 11ch;
+  margin: 0;
+  font-size: clamp(48px, 5.4vw, 80px);
+  font-weight: 600;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.home-v2 .hv-photo-hero .design-hero-copy p {
+  max-width: 38ch;
+  margin: 22px 0 24px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #22324a;
+}
+.hv-assurances {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hv-assurances li {
+  padding: 0 16px;
+  border-left: 1px solid rgba(1, 45, 90, 0.22);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.hv-assurances li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.home-v2 .hv-photo-hero .design-hero-search {
+  z-index: 3;
+  left: max(48px, calc((100% - 1232px) / 2));
+  right: max(48px, calc((100% - 1232px) / 2));
+  bottom: 40px;
+  max-width: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hv-photo-hero .design-hero-media,
+  .home-v2 .hv-photo-hero .design-hero-copy {
+    animation: none;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .home-v2 > .hv-photo-hero {
+    height: auto;
+    min-height: 0;
+    padding-bottom: 40px;
+  }
+  .home-v2 .hv-photo-hero .design-hero-copy {
+    padding: 160px 40px 0;
+  }
+  .home-v2 .hv-photo-hero .design-hero-search {
+    position: relative;
+    inset: auto;
+    margin: 300px 40px 0;
+  }
+  /* Tablets: the photo sits along the bottom of the hero at its own
+     proportions instead of being stretched to the hero's height. */
+  .home-v2 .hv-photo-hero .design-hero-photo {
+    width: 130% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    top: auto !important;
+    bottom: 0;
+    left: 0 !important;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 30%);
+  }
+}
+@media (max-width: 760px) {
+  .hv-photo-hero::before {
+    display: none;
+  }
+  .home-v2 > .hv-photo-hero {
+    height: auto;
+  }
+  .home-v2 .hv-photo-hero .design-hero-copy {
+    padding: 104px 20px 0;
+  }
+  .home-v2 .hv-photo-hero h1 {
+    font-size: 38px;
+  }
+  .home-v2 .hv-photo-hero .design-hero-copy p {
+    margin: 14px 0 16px;
+    font-size: 16px;
+  }
+  .hv-assurances {
+    flex-direction: column;
+    row-gap: 8px;
+  }
+  .hv-assurances li,
+  .hv-assurances li:first-child {
+    padding: 0;
+    border-left: 0;
+    font-size: 14px;
+  }
+  .home-v2 .hv-photo-hero .design-hero-search {
+    left: auto;
+    right: auto;
+  }
+  .home-v2 .restored-hero .design-hero-media {
+    height: 236px;
+  }
+  .home-v2 .restored-hero .design-hero-search {
+    margin-top: -36px;
+  }
+}
+
+/* ---------- Section placeholders while live data loads ---------- */
+.sk-fact-number {
+  width: 60%;
+  height: 40px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+}
+.sk-reviews {
+  max-width: 1232px;
+  margin-inline: auto;
+}
+.sk-text-block {
+  display: grid;
+  gap: 4px;
+}
+
+/* Search: one long pill */
+.home-v2 .hv-search .design-search {
+  grid-template-columns: 1.2fr 1fr 1fr 1fr auto;
+  align-items: center;
+  gap: 0;
+  min-height: 0;
+  padding: 10px 10px 10px 28px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(10, 22, 40, 0.06);
+}
+.home-v2 .hv-search .design-search label {
+  padding: 4px 20px;
+  border-left: 1px solid var(--rule);
+}
+.home-v2 .hv-search .design-search label:first-of-type {
+  padding-left: 0;
+  border-left: 0;
+}
+.home-v2 .hv-search .design-search label > div > span:first-child {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.home-v2 .hv-search .design-search .button {
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--navy);
+}
+
+/* ---------- Facts ---------- */
+.home-v2 > .hv-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-top: 72px;
+}
+.hv-facts > div {
+  padding: 20px 28px 0;
+  border-left: 1px solid var(--rule);
+}
+.hv-facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.hv-facts strong {
+  display: block;
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.hv-facts p {
+  margin: 10px 0 0;
+  max-width: 26ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---------- Section heads ---------- */
+.hv-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 16px 40px;
+  margin-bottom: 36px;
+}
+.home-v2 h2 {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+.hv-head p {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+/* ---------- Fleet ---------- */
+.home-v2 .fleet-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.home-v2 .design-vehicle {
+  border-radius: 20px;
+  padding: 14px 14px 20px;
+}
+.home-v2 .design-vehicle .vehicle-image {
+  border-radius: 14px;
+  background: var(--tint);
+}
+.home-v2 .design-vehicle .vehicle-image img {
+  mix-blend-mode: multiply;
+}
+.home-v2 .design-vehicle .vehicle-category {
+  top: 10px;
+  right: 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+}
+.home-v2 .design-vehicle .card-book {
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: var(--ink);
+}
+
+/* ---------- Why ANLIMA ---------- */
+.home-v2 > .hv-why h2 {
+  max-width: 14ch;
+  margin-bottom: 40px;
+}
+.hv-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.hv-pillars article {
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+}
+.hv-pillars h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.hv-pillars p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- Steps: the one dark panel ---------- */
+.home-v2 > section.hv-steps {
+  width: calc(100% - 96px);
+  margin-top: 96px;
+  padding: 64px;
+  border-radius: 28px;
+  background: var(--navy);
+  color: #fff;
+  max-width: 1232px;
+}
+.hv-steps-intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  column-gap: 24px;
+  row-gap: 28px;
+  margin-bottom: 48px;
+}
+.hv-steps-intro > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+}
+.hv-steps-intro > a {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+}
+.hv-steps-car {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: end;
+  width: 380px;
+  max-width: 100%;
+  height: auto;
+  margin: -16px 24px -49px 0;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.home-v2 .hv-steps h2 {
+  color: #fff;
+  max-width: 12ch;
+  margin: 0;
+}
+.hv-steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.hv-steps li {
+  padding-top: 20px;
+  border-top: 1px solid #ffffff40;
+}
+.hv-steps li > span {
+  font-family: var(--font-display), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gold);
+}
+.hv-steps h3 {
+  margin: 12px 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+}
+.hv-steps li p {
+  margin: 0;
+  max-width: 32ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #d5dfeb;
+}
+
+/* ---------- Testimonials and FAQ inside the homepage ---------- */
+.home-v2 > .design-testimonials {
+  max-width: none;
+  margin-top: 96px;
+  padding: 80px 48px;
+}
+.home-v2 .design-testimonials .design-section-heading {
+  margin-bottom: 36px;
+}
+.home-v2 .design-testimonials .eyebrow {
+  display: none;
+}
+.home-v2 .design-testimonials .design-section-heading,
+.home-v2 .design-testimonials .testimonial-grid {
+  max-width: 1232px;
+  margin-inline: auto;
+  text-align: left;
+}
+.home-v2 .design-testimonials .testimonial-grid {
+  justify-content: start;
+}
+/* A single review reads as one pull quote, not a lone card. */
+.home-v2 .testimonial-grid:has(> figure:only-child) {
+  grid-template-columns: minmax(0, 760px);
+}
+.home-v2 .testimonial-grid > figure:only-child {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.home-v2 .testimonial-grid > figure:only-child blockquote {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.home-v2 .design-testimonials .design-section-heading > p {
+  margin-inline: 0;
+  color: var(--muted);
+}
+.home-v2 > .design-faq {
+  min-height: 0;
+  padding-bottom: 0;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.home-v2 .design-faq > div:first-child {
+  position: sticky;
+  top: 32px;
+}
+.home-v2 .design-faq h2 {
+  margin-bottom: 20px;
+}
+.home-v2 .faq-list details {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+}
+.home-v2 .faq-list details:first-child {
+  border-top: 1px solid var(--rule);
+}
+.home-v2 .faq-list summary {
+  min-height: 72px;
+  padding: 20px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 17px;
+}
+.home-v2 .faq-list details[open] summary {
+  background: none;
+  color: var(--ink);
+}
+.home-v2 .faq-toggle {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: none;
+  position: relative;
+}
+.home-v2 .faq-toggle::before,
+.home-v2 .faq-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1.5px;
+  background: var(--ink);
+  transform: translate(-50%, -50%);
+  transition: transform 200ms ease-out;
+}
+.home-v2 .faq-toggle::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.home-v2 .faq-list details[open] .faq-toggle {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.home-v2 .faq-list details[open] .faq-toggle::before {
+  background: #fff;
+}
+.home-v2 .faq-list details[open] .faq-toggle::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+  opacity: 0;
+}
+.home-v2 .faq-list details > p {
+  padding: 0 56px 24px 0;
+  color: var(--muted);
+}
+
+/* ---------- Closing CTA ---------- */
+.home-v2 > section.hv-cta {
+  width: calc(100% - 96px);
+  display: grid;
+  justify-items: start;
+  margin-block: 96px;
+  padding: 64px;
+  border-radius: 28px;
+  background: var(--tint);
+  max-width: 1232px;
+}
+.hv-cta h2 {
+  margin: 0;
+}
+.home-v2 > section.hv-cta {
+  position: relative;
+  overflow: hidden;
+  min-height: 340px;
+}
+.hv-cta > h2,
+.hv-cta > p,
+.hv-cta > a {
+  position: relative;
+  z-index: 1;
+}
+.hv-cta-car {
+  position: absolute;
+  right: 8px;
+  bottom: -60px;
+  width: min(460px, 46%);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+.hv-cta p {
+  margin: 16px 0 28px;
+  max-width: 40ch;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .home-v2 .fleet-grid,
+  .hv-pillars,
+  .home-v2 > .hv-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hv-facts > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .home-v2 > .hv-facts {
+    row-gap: 32px;
+  }
+  .home-v2 .hv-search .design-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 28px;
+    padding: 16px;
+    gap: 12px;
+  }
+  .home-v2 .hv-search .design-search label,
+  .home-v2 .hv-search .design-search label:first-of-type {
+    padding: 4px 8px;
+    border-left: 0;
+  }
+  .home-v2 .hv-search .design-search .button {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 900px) {
+  .hv-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 12px;
+  }
+  .home-v2 > .design-faq {
+    grid-template-columns: 1fr;
+  }
+  .home-v2 .design-faq > div:first-child {
+    position: static;
+  }
+}
+@media (max-width: 760px) {
+  .home-v2 > section:not(.hv-photo-hero) {
+    padding: 64px 24px 0;
+  }
+  .home-v2 .design-header {
+    height: 72px;
+    padding-inline: 20px;
+  }
+  .home-v2 .hv-search .design-search {
+    gap: 8px 12px;
+    padding: 14px;
+  }
+  .home-v2 .hv-search .design-search label:first-of-type {
+    grid-column: 1 / -1;
+  }
+  .home-v2 .fleet-grid,
+  .hv-pillars,
+  .hv-steps ol {
+    grid-template-columns: 1fr;
+  }
+  .home-v2 > .hv-facts {
+    grid-template-columns: 1fr 1fr;
+    padding-top: 48px;
+  }
+  .hv-facts > div {
+    padding: 16px 0 0 16px;
+  }
+  .hv-facts > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .home-v2 > section.hv-steps,
+  .home-v2 > section.hv-cta {
+    width: auto;
+    margin-inline: 16px;
+    padding: 40px 24px;
+    border-radius: 24px;
+    min-height: 0;
+  }
+  .home-v2 > section.hv-cta {
+    padding-bottom: 0;
+  }
+  .hv-cta-car {
+    position: static;
+    width: 100%;
+    max-width: 380px;
+    margin: -44px auto -72px;
+  }
+  .hv-steps-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    row-gap: 24px;
+  }
+  .hv-steps-car {
+    order: 3;
+    align-self: center;
+    width: 240px;
+    max-width: 70%;
+    margin: 0 auto;
+  }
+  .home-v2 > .design-testimonials {
+    padding: 56px 24px;
+  }
+  .home-v2 .faq-list details > p {
+    padding-right: 0;
+  }
+}
+.sk-booking {
+  display: grid;
+  gap: 14px;
+}
+.sk-booking-field {
+  height: 48px;
+  border-radius: 10px;
+}

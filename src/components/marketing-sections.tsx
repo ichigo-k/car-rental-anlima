@@ -30,15 +30,15 @@ export function RentalSteps() {
         {[
           [
             "Choose Your Car",
-            "Explore our range of available vehicles, compare their features, seating capacity and daily rental prices, then choose the car that best suits your travel needs, destination and budget.",
+            "Filter by vehicle class, seating, and transmission to match your trip.",
           ],
           [
-            "Book Your Ride",
-            "Select your pickup location and rental dates, review your chosen vehicle and rental details, then complete the booking process and payment to secure your reservation.",
+            "Confirm Dates & Details",
+            "Pick your dates, select self-drive or chauffeur service, and complete payment.",
           ],
           [
-            "Enjoy the Journey",
-            "Once your booking is confirmed, follow the agreed pickup arrangements to collect your vehicle. Get ready to explore, attend to your plans or travel to your destination with ANLIMA.",
+            "Pick Up & Drive",
+            "Collect your keys at Kotoka Airport, Cantonments, or request doorstep delivery.",
           ],
         ].map(([title, description], i) => (
           <article key={title}>
@@ -54,24 +54,27 @@ export function RentalSteps() {
 export function RoadBanner() {
   return (
     <section className="design-road">
-      <div>
-        <h2>Ready to Hit the Road?</h2>
-        <p>
-          Your next journey starts with the right car. Explore our fleet, choose
-          the vehicle that suits your needs, and book with confidence. ANLIMA
-          makes it easy to find the right ride for your next trip.
-        </p>
-        <Link className="button gold" href="/fleet#browse">
-          Book Your Car Today
-        </Link>
+      <div className="road-banner">
+        <div className="road-copy">
+          <h2>Ready to Hit the Road?</h2>
+          <p>
+            Compare cars, pick your dates and reserve online. Drive yourself or
+            book with a professional driver.
+          </p>
+          <Link className="button gold" href="/fleet#browse">
+            Book Your Car Today
+          </Link>
+        </div>
+        <div className="road-media">
+          <Image
+            src="/images/figma/home-imgPngegg31.png"
+            alt="Silver sedan"
+            width={1401}
+            height={788}
+            sizes="(max-width: 760px) 90vw, 640px"
+          />
+        </div>
       </div>
-      <Image
-        src="/images/figma/home-imgPngegg31.png"
-        alt="Silver sedan ready for your next journey"
-        width={1401}
-        height={788}
-        sizes="(max-width: 760px) 120vw, 100vw"
-      />
     </section>
   );
 }

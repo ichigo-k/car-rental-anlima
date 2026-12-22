@@ -174,7 +174,7 @@
   accent-color: #012d5a;
 }
 .field-hint {
-  font-size: 11px !important;
+  font-size: 13px !important;
   color: #52657a;
   line-height: 1.6;
 }
@@ -555,7 +555,7 @@
   color: #334155;
 }
 .driver-popover.anlima-tour .driver-popover-progress-text {
-  color: #b18a22;
+  color: #806008;
   font-weight: 600;
   font-size: 12px;
 }

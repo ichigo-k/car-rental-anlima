@@ -55,13 +55,17 @@ export function VehicleCard({
           )}
           <p className="vehicle-type">
             {car.category}
-            {car.driverOption === "BOTH" && " · driver available"}
-            {car.driverOption === "CHAUFFEUR_ONLY" && " · with driver"}
+            {car.driverOption === "BOTH" && (
+              <span className="chauffeur-pill">+ Chauffeur Option</span>
+            )}
+            {car.driverOption === "CHAUFFEUR_ONLY" && (
+              <span className="chauffeur-pill">Chauffeur driven</span>
+            )}
           </p>
           {detailed && (
             <p className="vehicle-description">
               {car.description ||
-                `A comfortable ${car.seats}-seat vehicle for your next journey.`}
+                `A comfortable ${car.seats}-seat vehicle for city and upcountry trips.`}
             </p>
           )}
           {detailed && car.deposit !== undefined && (

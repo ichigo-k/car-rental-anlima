@@ -15,7 +15,7 @@
 .anlima-marketing-page .eyebrow {
   font-size: 14px;
   font-weight: 600;
-  color: #9b7719;
+  color: #806008;
   letter-spacing: 0;
   margin-bottom: 15px;
 }
@@ -273,6 +273,9 @@
 .anlima-timeline .design-section-heading > p:last-child {
   color: white;
 }
+.anlima-timeline .design-section-heading .eyebrow {
+  color: #f8dc85;
+}
 .anlima-timeline ol {
   list-style: none;
   padding: 0;
@@ -291,7 +294,7 @@
   min-width: 0;
 }
 .anlima-step-copy h3 {
-  color: #e3b321;
+  color: #f8dc85;
   font-weight: 600;
   font-size: 24px;
   margin: 0 0 20px;

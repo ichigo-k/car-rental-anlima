@@ -137,7 +137,7 @@ summary:focus-visible {
 
 .home-search>p,
 .fleet-search-panel>p {
-  font-size: 11px;
+  font-size: 13px;
   color: #647181;
   margin: 12px 5px 0;
 }
@@ -576,8 +576,8 @@ summary:focus-visible {
   gap: 16px;
   padding: 25px 0;
   margin-bottom: 10px;
-  font-size: 11px;
-  color: #7b8997;
+  font-size: 12px;
+  color: #5a6676;
 }
 
 .reservation-flow strong {
@@ -670,8 +670,8 @@ summary:focus-visible {
 }
 
 .booking-step-caption {
-  color: #886619;
-  font-size: 10px;
+  color: #806008;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   display: block;
@@ -807,10 +807,10 @@ summary:focus-visible {
 }
 
 .auth-eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.14em;
   font-weight: 700;
-  color: var(--gold);
+  color: #f8dc85;
   margin-bottom: 18px;
 }
 
@@ -832,7 +832,7 @@ summary:focus-visible {
 
 .auth-photo-caption {
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.78);
   letter-spacing: 0.05em;
 }
 
@@ -872,7 +872,7 @@ summary:focus-visible {
 
 .auth-subtitle {
   font-size: 13px;
-  color: #7a8a9a;
+  color: #5a6676;
   margin: 0;
 }
 
@@ -921,7 +921,7 @@ summary:focus-visible {
   padding: 9px;
   border: none;
   background: transparent;
-  color: #6b7a8d;
+  color: #5a6676;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -960,9 +960,9 @@ summary:focus-visible {
 }
 
 .auth-form-wrap .stack input:focus {
-  outline: none;
+  outline: 3px solid #b18a22;
+  outline-offset: 2px;
   border-color: var(--navy);
-  box-shadow: 0 0 0 3px rgba(1, 45, 90, 0.08);
   background: #fff;
 }
 
@@ -977,8 +977,8 @@ summary:focus-visible {
 
 /* Legal */
 .auth-legal {
-  font-size: 11px;
-  color: #9aabb8;
+  font-size: 12px;
+  color: #5a6676;
   text-align: center;
   margin-top: 20px;
   line-height: 1.6;
@@ -1001,7 +1001,7 @@ summary:focus-visible {
 }
 
 .auth-back a {
-  color: #8a9bb0;
+  color: #5a6676;
   text-decoration: none;
   transition: color 0.15s;
 }
@@ -1032,8 +1032,8 @@ summary:focus-visible {
 
 /* Social note */
 .social-login-note {
-  font-size: 11px;
-  color: #8a9bb0;
+  font-size: 12px;
+  color: #5a6676;
   line-height: 1.6;
   margin: 8px 0 0;
   text-align: center;
@@ -1198,8 +1198,8 @@ summary:focus-visible {
 }
 
 .account-breadcrumb {
-  font-size: 10px;
-  color: #7b8997;
+  font-size: 12px;
+  color: #5a6676;
   margin-bottom: 14px;
 }
 
@@ -1821,7 +1821,7 @@ summary:focus-visible {
 
   .reservation-flow {
     gap: 8px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .reservation-flow strong {
@@ -2135,10 +2135,10 @@ summary:focus-visible {
 
 /* Label */
 .page-state-label {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: #806008;
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -2325,7 +2325,7 @@ summary:focus-visible {
 
 .loading-reassurance {
   font-size: 12px;
-  color: #9aabb8;
+  color: #5a6676;
   margin-top: 32px;
   display: flex;
   align-items: center;

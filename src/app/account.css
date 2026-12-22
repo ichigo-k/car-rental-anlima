@@ -1,0 +1,1036 @@
+/* Customer account area: reservations, favourites, documents.
+   Operate surface in the site's navy and gold. Scoped to .acct so nothing
+   leaks into the public pages or the staff workspace. */
+.customer-workspace {
+  grid-template-columns: 264px minmax(0, 1fr);
+}
+.acct {
+  --a-navy: #012d5a;
+  --a-ink: #0a1f38;
+  --a-muted: #566678;
+  --a-line: #dde5ee;
+  --a-surface: #f4f7fa;
+  --a-tint: #e9eff6;
+  --a-gold: #b18a22;
+  --a-gold-soft: #f6ebc8;
+  --a-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background: var(--a-surface);
+  color: var(--a-ink);
+}
+.acct ::selection {
+  background: var(--a-gold-soft);
+  color: var(--a-navy);
+}
+.acct a:focus-visible,
+.acct button:focus-visible,
+.acct label:focus-within {
+  outline: 2px solid var(--a-gold);
+  outline-offset: 2px;
+}
+
+/* ---------- Sidebar ---------- */
+.acct-side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: 100dvh;
+  padding: 24px 16px 20px;
+  background: #fff;
+  border-right: 1px solid var(--a-line);
+}
+.acct-logo {
+  padding: 0 8px;
+}
+.acct-logo img {
+  width: 140px;
+  height: auto;
+}
+.acct-nav {
+  display: grid;
+  gap: 4px;
+}
+.acct-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--a-muted);
+  transition:
+    background-color 0.2s var(--a-ease),
+    color 0.2s var(--a-ease);
+}
+.acct-nav a svg {
+  flex: none;
+  transition: transform 0.25s var(--a-ease);
+}
+.acct-nav a:hover {
+  background: var(--a-tint);
+  color: var(--a-navy);
+}
+.acct-nav a:hover svg {
+  transform: translateX(3px);
+}
+.acct-nav a[aria-current="page"] {
+  background: var(--a-navy);
+  color: #fff;
+  font-weight: 600;
+}
+.acct-nav a:active {
+  transform: scale(0.985);
+}
+
+.acct-feature {
+  position: relative;
+  display: block;
+  margin-top: auto;
+  aspect-ratio: 4 / 3.3;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--a-navy);
+  color: #fff;
+  isolation: isolate;
+}
+.acct-hero-photo .vehicle-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--a-navy);
+}
+.acct-feature img,
+.acct-hero-photo img,
+.acct-empty-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.acct-feature img,
+.acct-empty-photo img {
+  transition: transform 0.7s var(--a-ease);
+}
+.acct-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(1, 29, 58, 0.92) 0%,
+    rgba(1, 29, 58, 0.35) 48%,
+    transparent 75%
+  );
+}
+.acct-feature-copy {
+  position: absolute;
+  z-index: 2;
+  inset: auto 14px 14px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: 8px;
+}
+.acct-feature-copy strong {
+  grid-column: 1;
+  font-size: 14px;
+  font-weight: 600;
+}
+.acct-feature-copy small {
+  grid-column: 1;
+  font-size: 12px;
+  color: #d6e2f0;
+}
+.acct-feature-copy svg {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--a-navy);
+  transition:
+    transform 0.3s var(--a-ease),
+    background-color 0.2s;
+}
+.acct-feature:hover img {
+  transform: scale(1.06);
+}
+.acct-feature:hover .acct-feature-copy svg {
+  transform: translate(2px, -2px);
+  background: var(--a-gold-soft);
+}
+
+.acct-me {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+  padding: 14px 6px 0;
+  border-top: 1px solid var(--a-line);
+}
+.acct-avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--a-gold-soft);
+  color: var(--a-navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.acct-me strong,
+.acct-me small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.acct-me strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.acct-me small {
+  font-size: 12px;
+  color: var(--a-muted);
+}
+.acct-me button {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-left: -8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--a-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.acct-me button:hover {
+  background: var(--a-tint);
+  color: var(--a-navy);
+}
+
+/* ---------- Main ---------- */
+.acct-main {
+  min-width: 0;
+  padding: 0 40px 72px;
+}
+.acct-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+.acct-topbar a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--a-muted);
+  transition: color 0.2s;
+}
+.acct-topbar a:hover {
+  color: var(--a-navy);
+}
+.acct-topbar .acct-topbar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--a-navy);
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--a-navy);
+  transition:
+    background-color 0.2s var(--a-ease),
+    color 0.2s var(--a-ease);
+}
+.acct-topbar .acct-topbar-cta svg {
+  transition: transform 0.25s var(--a-ease);
+}
+.acct-topbar .acct-topbar-cta:hover {
+  background: var(--a-navy);
+  color: #fff;
+}
+.acct-topbar .acct-topbar-cta:hover svg {
+  transform: translate(2px, -2px);
+}
+.acct-topbar,
+.acct-page {
+  max-width: 1280px;
+}
+.acct-page {
+  margin: 8px 0 0;
+}
+.acct-head {
+  margin-bottom: 28px;
+}
+.acct-head h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--a-navy);
+}
+.acct-head p {
+  max-width: 64ch;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--a-muted);
+}
+.acct .notice {
+  margin: 0 0 20px;
+}
+
+/* ---------- Overview hero ---------- */
+.acct-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 270px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--a-navy);
+  color: #fff;
+}
+.acct-hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.acct-hero-photo img {
+  animation: acct-settle 1.2s var(--a-ease) both;
+}
+.acct-hero-photo .vehicle-image img {
+  object-position: 70% 55%;
+}
+.acct-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(1, 29, 58, 0.95) 0%,
+    rgba(1, 45, 90, 0.8) 40%,
+    rgba(1, 45, 90, 0) 75%
+  );
+}
+.acct-hero-copy {
+  max-width: 460px;
+  padding: 44px;
+}
+.acct-hero h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+.acct-hero p {
+  max-width: 28ch;
+  margin: 12px 0 26px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #dbe6f2;
+}
+.acct-hero-cta,
+.acct-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s var(--a-ease),
+    transform 0.15s var(--a-ease);
+}
+.acct-hero-cta {
+  background: #fff;
+  color: var(--a-navy);
+}
+.acct-hero-cta:hover {
+  background: var(--a-gold-soft);
+}
+.acct-btn {
+  background: var(--a-navy);
+  color: #fff;
+}
+.acct-btn:hover {
+  background: #0a3f78;
+}
+.acct-hero-cta svg,
+.acct-btn svg {
+  transition: transform 0.25s var(--a-ease);
+}
+.acct-hero-cta:hover svg,
+.acct-btn:hover svg {
+  transform: translate(3px, -3px);
+}
+.acct-hero-cta:active,
+.acct-btn:active {
+  transform: scale(0.97);
+}
+
+.acct-glance {
+  display: flex;
+  margin: 18px 0 44px;
+  border: 1px solid var(--a-line);
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+}
+.acct-glance a {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 22px;
+  border-left: 1px solid var(--a-line);
+  font-size: 14px;
+  color: var(--a-muted);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.acct-glance a:first-child {
+  border-left: 0;
+}
+.acct-glance b {
+  font-size: 1.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-navy);
+}
+.acct-glance a:hover {
+  background: var(--a-surface);
+  color: var(--a-navy);
+}
+
+/* ---------- Reservations ---------- */
+.acct-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  scroll-margin-top: 16px;
+}
+.acct-section-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--a-navy);
+}
+.acct .text-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--a-navy);
+}
+.acct .reservation-tabs {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  margin: 0 0 20px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--a-tint);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.acct .reservation-tabs a {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--a-muted);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--a-ease),
+    color 0.2s var(--a-ease),
+    box-shadow 0.2s;
+}
+.acct .reservation-tabs a:hover {
+  color: var(--a-navy);
+}
+.acct .reservation-tabs a[aria-current="page"] {
+  background: #fff;
+  color: var(--a-navy);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(1, 45, 90, 0.16);
+}
+
+.acct .booking-list {
+  display: grid;
+  gap: 16px;
+}
+.acct .booking-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 230px;
+  gap: 22px;
+  align-items: start;
+  padding: 14px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  background: #fff;
+  transition:
+    transform 0.25s var(--a-ease),
+    box-shadow 0.25s var(--a-ease),
+    border-color 0.2s;
+}
+.acct .booking-row:hover {
+  transform: translateY(-2px);
+  border-color: #c9d6e4;
+  box-shadow: 0 14px 30px rgba(1, 45, 90, 0.1);
+}
+.acct .booking-row > .vehicle-image {
+  aspect-ratio: 3 / 2;
+  border-radius: 14px;
+  background: var(--a-tint);
+  overflow: hidden;
+}
+.acct .booking-row > .vehicle-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--a-ease);
+}
+.acct .booking-row:hover > .vehicle-image img {
+  transform: scale(1.06);
+}
+.acct .booking-row h2 {
+  margin: 2px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--a-ink);
+}
+.acct .booking-row p {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--a-muted);
+}
+.acct .booking-row .muted {
+  font-size: 13px;
+}
+.acct .booking-row h3 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--a-navy);
+}
+.acct .booking-row .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--a-tint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  color: var(--a-navy);
+}
+.acct .booking-row .status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.acct .status[data-status="CONFIRMED"] {
+  background: #e1f3e7;
+  color: #14602f;
+}
+.acct .status[data-status="PENDING_PAYMENT"] {
+  background: var(--a-gold-soft);
+  color: #765605;
+}
+.acct .status[data-status="PAYMENT_REVIEW"] {
+  background: #fde8d3;
+  color: #8a4a0c;
+}
+.acct .status[data-status="CHECKED_OUT"] {
+  background: #dfeafb;
+  color: #15477f;
+}
+.acct .status[data-status="CANCELLED"],
+.acct .status[data-status="NO_SHOW"] {
+  background: #eceff2;
+  color: #485564;
+}
+
+/* ---------- Empty states ---------- */
+.acct-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 280px;
+  border: 1px solid var(--a-line);
+  border-radius: 24px;
+  background: #fff;
+  overflow: hidden;
+}
+.acct-empty-copy {
+  align-self: center;
+  padding: 40px;
+}
+.acct-empty-copy h2 {
+  margin: 0 0 10px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  color: var(--a-navy);
+}
+.acct-empty-copy p {
+  max-width: 38ch;
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--a-muted);
+}
+.acct-empty-photo {
+  position: relative;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--a-navy);
+}
+.acct-empty-photo:hover img {
+  transform: scale(1.06);
+}
+
+/* ---------- Favourites and documents ---------- */
+/* Saved cars: compact rows (small photo beside the details), not tall cards */
+.acct .fleet-grid {
+  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.acct .vehicle-card.design-vehicle {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--a-line);
+  border-radius: 16px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.acct .vehicle-card .vehicle-card-link {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: stretch;
+}
+.acct .vehicle-card .design-vehicle-photo {
+  position: relative;
+  min-width: 0;
+  min-height: 124px;
+  overflow: hidden;
+  background: var(--a-tint);
+}
+.acct .vehicle-card .design-vehicle-photo .vehicle-image {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-radius: 0;
+  background: var(--a-tint);
+}
+.acct .vehicle-card .design-vehicle-photo .vehicle-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 60%;
+}
+.acct .vehicle-card .vehicle-category {
+  display: none;
+}
+.acct .vehicle-card.design-vehicle .vehicle-info {
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 18px;
+}
+.acct .vehicle-card.design-vehicle h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.acct .vehicle-card .vehicle-type {
+  margin: 0;
+  font-size: 13px;
+}
+.acct .vehicle-card.design-vehicle .vehicle-specs {
+  margin: 0;
+  font-size: 12px;
+}
+.acct .vehicle-card.design-vehicle .vehicle-bottom {
+  margin-top: 4px;
+}
+.acct .vehicle-card {
+  transition:
+    transform 0.25s var(--a-ease),
+    box-shadow 0.25s var(--a-ease);
+}
+.acct .vehicle-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px rgba(1, 45, 90, 0.12);
+}
+.acct .document-grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+  margin-top: 0;
+}
+.acct .document-card {
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  transition:
+    transform 0.25s var(--a-ease),
+    box-shadow 0.25s var(--a-ease);
+}
+.acct .document-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(1, 45, 90, 0.09);
+}
+.acct .document-card > div:first-child {
+  justify-items: start;
+  gap: 10px;
+}
+.acct .document-card strong {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--a-ink);
+}
+.acct .document-card span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--a-tint);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+.acct .document-card span::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.acct .document-approved span {
+  background: #e1f3e7;
+  color: #14602f;
+}
+.acct .document-rejected span {
+  background: #fbe3e0;
+  color: #9a1c13;
+}
+.acct .document-pending span {
+  background: var(--a-gold-soft);
+  color: #765605;
+}
+.acct .document-actions a,
+.acct .document-actions .text-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-muted);
+  transition: color 0.2s;
+}
+.acct .document-actions a:hover {
+  color: var(--a-navy);
+}
+.acct .document-actions .text-link:hover {
+  color: #9a1c13;
+}
+.acct .document-actions label.button {
+  padding: 9px 18px;
+  border: 1px solid var(--a-navy);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--a-navy);
+  transition:
+    background-color 0.2s var(--a-ease),
+    color 0.2s var(--a-ease),
+    transform 0.15s var(--a-ease);
+}
+.acct .document-actions label.button:hover {
+  background: var(--a-navy);
+  color: #fff;
+}
+.acct .document-actions label.button:active {
+  transform: scale(0.97);
+}
+.acct .document-privacy {
+  max-width: 70ch;
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--a-muted);
+}
+
+@keyframes acct-settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1100px) {
+  .acct .booking-row {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .acct .booking-row > div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--a-line);
+  }
+  .acct .booking-row > div:last-child h3 {
+    margin: 0;
+  }
+  .acct .booking-row > div:last-child p {
+    margin: 0;
+  }
+}
+@media (max-width: 900px) {
+  .customer-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acct-side {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--a-line);
+  }
+  .acct-logo {
+    order: 1;
+    padding: 0;
+  }
+  .acct-logo img {
+    width: 112px;
+  }
+  .acct-feature {
+    display: none;
+  }
+  .acct-nav {
+    order: 3;
+    display: flex;
+    flex: 0 0 100%;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .acct-nav a {
+    flex: none;
+    padding: 9px 14px;
+    white-space: nowrap;
+  }
+  .acct-me {
+    order: 2;
+    grid-template-columns: auto auto;
+    gap: 6px;
+    padding: 0;
+    border-top: 0;
+  }
+  .acct-me > div {
+    display: none;
+  }
+  .acct-me button {
+    grid-column: auto;
+    margin-left: 0;
+  }
+  .acct-main {
+    padding: 0 16px 56px;
+  }
+  .acct-topbar {
+    min-height: 56px;
+  }
+  .acct-hero {
+    min-height: 440px;
+    border-radius: 24px;
+  }
+  .acct-hero-photo {
+    inset: 0 0 auto 0;
+    height: 62%;
+  }
+  .acct-hero::before {
+    background: linear-gradient(
+      0deg,
+      #012d5a 0%,
+      rgba(1, 45, 90, 0.94) 42%,
+      rgba(1, 45, 90, 0) 74%
+    );
+  }
+  .acct-hero p {
+    max-width: 34ch;
+  }
+  .acct-hero-copy {
+    padding: 28px 24px;
+  }
+  .acct-hero h1 {
+    font-size: 2rem;
+  }
+  .acct-empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acct-empty-photo {
+    order: -1;
+    min-height: 200px;
+  }
+  .acct-empty-copy {
+    padding: 28px 24px 32px;
+  }
+}
+@media (max-width: 640px) {
+  .acct-glance {
+    flex-direction: column;
+  }
+  .acct-glance a {
+    border-left: 0;
+    border-top: 1px solid var(--a-line);
+  }
+  .acct-glance a:first-child {
+    border-top: 0;
+  }
+  .acct .booking-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acct .booking-row > .vehicle-image {
+    aspect-ratio: 16 / 10;
+  }
+  .acct-head h1 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acct *,
+  .acct *::before,
+  .acct *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .acct .booking-row:hover,
+  .acct .vehicle-card:hover,
+  .acct .document-card:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Loading placeholders ---------- */
+.acct-sk {
+  display: block;
+  border-radius: 10px;
+  background: linear-gradient(
+    100deg,
+    #e6edf4 30%,
+    #f1f5f9 50%,
+    #e6edf4 70%
+  );
+  background-size: 220% 100%;
+  animation: acct-shimmer 1.4s linear infinite;
+}
+.acct-sk-line {
+  height: 14px;
+  margin-bottom: 10px;
+  border-radius: 7px;
+}
+.acct-me .acct-sk {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.acct-me .acct-sk-line {
+  width: auto;
+  height: 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+}
+.acct-sk-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 250px;
+  gap: 24px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.acct-sk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+.acct-sk-card {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--a-line);
+  border-radius: 20px;
+  background: #fff;
+}
+.acct-sk-cars .acct-sk-card {
+  padding: 12px 12px 22px;
+}
+.acct-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes acct-shimmer {
+  to {
+    background-position: -220% 0;
+  }
+}
+@media (max-width: 1100px) {
+  .acct-sk-row {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  .acct-sk-row > div:last-child {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .acct-sk-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.acct-me { margin-top: auto; }

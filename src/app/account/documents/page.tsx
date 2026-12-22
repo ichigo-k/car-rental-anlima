@@ -22,16 +22,15 @@ export default async function Documents() {
       email={current.user.email}
       active="documents"
     >
-      <div className="customer-page">
-        <div className="page-heading">
-          <p className="account-breadcrumb">Account / My documents</p>
+      <div className="acct-page">
+        <header className="acct-head">
           <h1>Your documents.</h1>
           <p>
             Upload clear photos or PDFs of both sides of your driving licence
             and Ghana Card. Our team checks them before pickup, which makes
             handover quicker. You still need to bring the originals.
           </p>
-        </div>
+        </header>
         <div className="document-grid">
           {(Object.keys(DOCUMENT_KINDS) as DocumentKind[]).map((kind) => {
             const doc = docs.find((d) => d.kind === kind);

@@ -72,7 +72,7 @@ h3 {
   font-weight: 500;
 }
 .design-header nav a[aria-current="page"] {
-  color: #936d0b;
+  color: #806008;
 }
 .design-header .button {
   padding: 13px 35px;
@@ -271,7 +271,7 @@ h3 {
   margin: 0 auto 30px;
 }
 .design-section-heading .eyebrow {
-  color: #936d0b;
+  color: #806008;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0;
@@ -342,7 +342,7 @@ h3 {
   color: #fff;
   padding: 4px 12px;
   border-radius: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .design-vehicle .vehicle-info {
   padding: 15px 8px 0;
@@ -724,7 +724,7 @@ h3 {
   font-size: 16px;
 }
 .detailed-vehicle .vehicle-category {
-  font-size: 10px;
+  font-size: 12px;
 }
 .vehicle-description {
   font-size: 12px;
@@ -756,7 +756,7 @@ h3 {
   font-weight: 500;
 }
 .vehicle-info .vehicle-deposit {
-  color: #f80004;
+  color: #c80004;
   font-size: 12px;
   font-weight: 500;
   margin-top: auto;
