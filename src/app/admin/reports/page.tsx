@@ -121,9 +121,10 @@ export default async function Reports({
             <label>
               Provider
               <select name="provider" defaultValue={q.provider ?? ""}>
-                <option value="">Both providers</option>
+                <option value="">All payment types</option>
                 <option value="PAYSTACK">Paystack</option>
                 <option value="FLUTTERWAVE">Flutterwave</option>
+                <option value="MANUAL">Recorded by staff</option>
               </select>
             </label>
             <label>

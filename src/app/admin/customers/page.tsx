@@ -9,6 +9,8 @@ import {
   type DocumentKind,
 } from "@/lib/documents";
 import { DocumentReview } from "@/components/document-review";
+import { AgentControls } from "@/components/agent-controls";
+import { agentState } from "@/lib/agents";
 export const dynamic = "force-dynamic";
 const SUMMARY_LABEL = {
   APPROVED: "Approved",
@@ -33,8 +35,10 @@ export default async function Customers({
   const q = await searchParams;
   const search = q.q?.trim().slice(0, 100);
   const toReview = q.docs === "pending";
+  const agentsOnly = q.type === "agents";
   const where: Prisma.UserWhereInput = {
     role: "CUSTOMER",
+    ...(agentsOnly ? { agentPercent: { not: null } } : {}),
     ...(toReview ? { documents: { some: { status: "PENDING" } } } : {}),
     ...(search
       ? {
@@ -59,6 +63,7 @@ export default async function Customers({
     db.customerDocument.count({ where: { status: "PENDING" } }),
   ]);
   const canReview = can(current.user.role, "booking.write");
+  const canAgent = can(current.user.role, "customer.agent");
   return (
     <>
       <div className="admin-top">
@@ -86,6 +91,13 @@ export default async function Customers({
             <option value="pending">Documents to review ({pending})</option>
           </select>
         </label>
+        <label>
+          Type
+          <select name="type" defaultValue={agentsOnly ? "agents" : ""}>
+            <option value="">All customers</option>
+            <option value="agents">Agent partners</option>
+          </select>
+        </label>
         <div className="report-actions">
           <button className="button small">Search</button>
           <Link href="/admin/customers">Reset</Link>
@@ -94,6 +106,7 @@ export default async function Customers({
       <section className="customer-list">
         {customers.map((c) => {
           const summary = documentSummary(c.documents);
+          const agent = agentState(c);
           return (
             <details className="admin-panel customer-card" key={c.id}>
               <summary>
@@ -110,6 +123,12 @@ export default async function Customers({
                   </small>
                 </span>
                 <span className="doc-badges">
+                  {agent !== "NONE" && (
+                    <span className="doc-badge agent-badge">
+                      Agent partner · {c.agentPercent}% off
+                      {agent === "TERMS" ? " · terms not accepted" : ""}
+                    </span>
+                  )}
                   <span
                     className={`doc-badge doc-${summary.licence.toLowerCase()}`}
                   >
@@ -153,6 +172,14 @@ export default async function Customers({
                 </ul>
               ) : (
                 <p className="muted">No documents uploaded.</p>
+              )}
+              {canAgent && (
+                <AgentControls
+                  id={c.id}
+                  percent={c.agentPercent}
+                  state={agent}
+                  acceptedAt={c.agentTermsAcceptedAt?.toISOString() ?? null}
+                />
               )}
             </details>
           );

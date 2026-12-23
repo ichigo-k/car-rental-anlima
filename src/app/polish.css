@@ -338,3 +338,41 @@ p {
 .payment-providers strong {
   overflow-wrap: anywhere;
 }
+
+/* Agent partner terms and payments on the customer dashboard */
+.agent-terms {
+  margin: 0 0 24px;
+  padding: 22px 24px;
+  border: 1px solid #ecd9a6;
+  border-radius: 16px;
+  background: #fffaf0;
+}
+.agent-terms h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.agent-terms ol,
+.agent-active ol {
+  margin: 12px 0;
+  padding-left: 22px;
+  line-height: 1.55;
+}
+.agent-terms .check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 14px 0;
+}
+.agent-terms .check input {
+  margin-top: 4px;
+}
+.agent-active summary {
+  cursor: pointer;
+}
+.booking-paid {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.booking-paid strong {
+  color: #b54708;
+}

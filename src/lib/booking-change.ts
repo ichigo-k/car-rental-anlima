@@ -113,6 +113,7 @@ export async function changeBooking(
         extraDriver: !!b.extraDriverName,
       },
       await getFees(tx),
+      b.agentPercent,
     );
   } catch (e) {
     throw new ChangeError((e as Error).message);

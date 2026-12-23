@@ -9,6 +9,8 @@ import { bookingStatus, statusLabel } from "@/lib/booking-status";
 import { getFees, cancellationTerms } from "@/lib/fees";
 import { can } from "@/lib/permissions";
 import { documentSummary } from "@/lib/documents";
+import { RecordPayment } from "@/components/record-payment";
+import { amountPaid, methodLabel } from "@/lib/manual-payments";
 const DOC_LABEL = {
   APPROVED: "approved",
   PENDING: "to review",
@@ -116,6 +118,15 @@ export default async function Reservations({
           },
           charges: { orderBy: { createdAt: "asc" } },
           changes: { orderBy: { createdAt: "asc" } },
+          payments: {
+            select: {
+              status: true,
+              amount: true,
+              provider: true,
+              method: true,
+              refunds: { select: { amount: true, status: true } },
+            },
+          },
         },
         orderBy: { createdAt: "desc" },
         take: pageSize,
@@ -136,9 +147,16 @@ export default async function Reservations({
             Find a reservation, check its status, and manage handover or return.
           </p>
         </div>
-        <Link className="button secondary small" href="/admin/fleet">
-          View cars →
-        </Link>
+        <div className="admin-top-actions">
+          {can(current.user.role, "booking.record") && (
+            <Link className="button small" href="/admin/bookings/new">
+              Record a booking
+            </Link>
+          )}
+          <Link className="button secondary small" href="/admin/fleet">
+            View cars →
+          </Link>
+        </div>
       </div>
       <form className="admin-filters" method="GET">
         <label>
@@ -205,6 +223,14 @@ export default async function Reservations({
                     {b.couponCode ? ` · ${b.couponCode}` : ""}
                   </span>
                 )}
+                {b.agentPercent && (
+                  <span className="ops-status agent-badge">
+                    Agent partner · {b.agentPercent}% off
+                  </span>
+                )}
+                {b.createdBy && (
+                  <span className="ops-status">Recorded by staff</span>
+                )}
               </div>
               <div className="admin-booking-info">
                 <div>
@@ -255,6 +281,43 @@ export default async function Reservations({
                   </p>
                 </div>
               </div>
+              {(() => {
+                const paid = amountPaid(b.payments);
+                const methods = [
+                  ...new Set(
+                    b.payments
+                      .filter((p) => p.provider === "MANUAL")
+                      .map((p) => methodLabel(p.method)),
+                  ),
+                ];
+                const balance = b.total - paid;
+                const open = [
+                  "PENDING_PAYMENT",
+                  "CONFIRMED",
+                  "CHECKED_OUT",
+                  "RETURNED",
+                ].includes(b.status);
+                return (
+                  <div className="admin-paid-line">
+                    <span>
+                      Paid {money(paid)} of {money(b.total)}
+                      {methods.length ? ` · ${methods.join(", ")}` : ""}
+                      {balance > 0 && open && (
+                        <strong> · {money(balance)} still owed</strong>
+                      )}
+                    </span>
+                    {balance > 0 &&
+                      open &&
+                      can(current.user.role, "booking.record") && (
+                        <RecordPayment
+                          id={b.id}
+                          balance={balance}
+                          unpaid={b.status === "PENDING_PAYMENT"}
+                        />
+                      )}
+                  </div>
+                );
+              })()}
               {state === "PAYMENT_REVIEW" && (
                 <p className="admin-callout">
                   Payment needs staff review. Resolve availability and payment

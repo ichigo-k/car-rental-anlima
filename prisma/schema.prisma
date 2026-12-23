@@ -23,23 +23,29 @@ datasource db {
 }
 
 model User {
-  id                  String      @id
-  name                String
-  email               String      @unique
-  emailVerified       Boolean     @default(false)
-  image               String?
-  role                String      @default("CUSTOMER")
-  twoFactorEnabled    Boolean     @default(false)
-  phoneNumber         String?     @unique
-  phoneNumberVerified Boolean     @default(false)
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
-  sessions            Session[]
-  accounts            Account[]
-  bookings            Booking[]
-  favourites          Favourite[]
-  twoFactors          TwoFactor[]
-  documents           CustomerDocument[]
+  id                   String             @id
+  name                 String
+  email                String             @unique
+  emailVerified        Boolean            @default(false)
+  image                String?
+  role                 String             @default("CUSTOMER")
+  twoFactorEnabled     Boolean            @default(false)
+  phoneNumber          String?            @unique
+  phoneNumberVerified  Boolean            @default(false)
+  // Agent partners: customers who rent at a private rate and may let others
+  // drive, staying responsible for the car. Set by staff only; null means a
+  // normal customer. The agent must accept the agent terms before booking.
+  agentPercent         Int?
+  agentTermsVersion    String?
+  agentTermsAcceptedAt DateTime?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  sessions             Session[]
+  accounts             Account[]
+  bookings             Booking[]
+  favourites           Favourite[]
+  twoFactors           TwoFactor[]
+  documents            CustomerDocument[]
 }
 
 model TwoFactor {
@@ -162,12 +168,12 @@ model VehicleBlock {
 }
 
 model Booking {
-  id                 String          @id @default(cuid())
-  reference          String          @unique
+  id                 String            @id @default(cuid())
+  reference          String            @unique
   userId             String
-  user               User            @relation(fields: [userId], references: [id])
+  user               User              @relation(fields: [userId], references: [id])
   vehicleId          String
-  vehicle            Vehicle         @relation(fields: [vehicleId], references: [id])
+  vehicle            Vehicle           @relation(fields: [vehicleId], references: [id])
   pickup             DateTime
   returnAt           DateTime
   location           String
@@ -178,15 +184,15 @@ model Booking {
   ghanaCardLast4     String?
   licenceNumber      String?
   licenceExpiry      DateTime?
-  status             String          @default("PENDING_PAYMENT")
+  status             String            @default("PENDING_PAYMENT")
   days               Int
   dailyRate          Int
   rentalAmount       Int
   deposit            Int
   total              Int
-  discountAmount     Int             @default(0)
+  discountAmount     Int               @default(0)
   promotionId        String?
-  promotion          Promotion?      @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  promotion          Promotion?        @relation(fields: [promotionId], references: [id], onDelete: SetNull)
   promotionName      String?
   couponCode         String?
   termsVersion       String
@@ -198,13 +204,17 @@ model Booking {
   returnedAt         DateTime?
   closedAt           DateTime?
   depositApplied     Int?
-  withDriver         Boolean         @default(false)
-  durationDiscount   Int             @default(0)
-  extrasAmount       Int             @default(0)
+  withDriver         Boolean           @default(false)
+  durationDiscount   Int               @default(0)
+  extrasAmount       Int               @default(0)
   deliveryAddress    String?
   extraDriverName    String?
   extraDriverLicence String?
-  createdAt          DateTime        @default(now())
+  // The agent discount used for this booking, so later changes reprice the same way.
+  agentPercent       Int?
+  // The staff member who recorded the booking for the customer, if any.
+  createdBy          String?
+  createdAt          DateTime          @default(now())
   payments           Payment[]
   inspections        Inspection[]
   charges            BookingCharge[]
@@ -243,6 +253,11 @@ model Payment {
   amount     Int
   status     String    @default("PENDING")
   provider   String    @default("PAYSTACK")
+  // MANUAL payments are recorded by staff (cash, direct mobile money, bank
+  // transfer); method, note and recordedBy are only set for those.
+  method     String?
+  note       String?
+  recordedBy String?
   verifiedAt DateTime?
   createdAt  DateTime  @default(now())
   refunds    Refund[]
@@ -415,16 +430,16 @@ model BookingChange {
 }
 
 model Inspection {
-  id              String   @id @default(cuid())
+  id              String            @id @default(cuid())
   bookingId       String
-  booking         Booking  @relation(fields: [bookingId], references: [id])
+  booking         Booking           @relation(fields: [bookingId], references: [id])
   kind            String
   mileage         Int
   fuel            String
   condition       String
   acknowledgement String
   recordedBy      String
-  createdAt       DateTime @default(now())
+  createdAt       DateTime          @default(now())
   photos          InspectionPhoto[]
 }
 

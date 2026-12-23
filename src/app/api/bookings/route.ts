@@ -21,7 +21,12 @@ import {
   documentsReady,
   DOCUMENTS_NEEDED,
 } from "@/lib/documents";
-import { promotionQuote, CouponError } from "@/lib/promotions";
+import { promotionQuote, CouponError, NO_OFFER } from "@/lib/promotions";
+import {
+  AGENT_TERMS_NEEDED,
+  AGENT_TERMS_VERSION,
+  agentState,
+} from "@/lib/agents";
 export async function POST(req: Request) {
   if (
     req.headers.get("origin") !== new URL(process.env.BETTER_AUTH_URL!).origin
@@ -49,6 +54,9 @@ export async function POST(req: Request) {
       emailVerified: true,
       phoneNumber: true,
       phoneNumberVerified: true,
+      agentPercent: true,
+      agentTermsVersion: true,
+      agentTermsAcceptedAt: true,
     },
   });
   if (
@@ -64,6 +72,13 @@ export async function POST(req: Request) {
       { status: 403 },
     );
   const confirmedPhone = contact.phoneNumber;
+  const agent = agentState(contact);
+  if (agent === "TERMS")
+    return NextResponse.json(
+      { error: AGENT_TERMS_NEEDED, code: "AGENT_TERMS" },
+      { status: 403 },
+    );
+  const agentPercent = agent === "ACTIVE" ? contact.agentPercent : null;
   const parsed = reservationInput.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
     return NextResponse.json(
@@ -137,16 +152,22 @@ export async function POST(req: Request) {
           car,
           v,
           await getFees(tx),
+          agentPercent,
         );
+        if (agentPercent && v.couponCode)
+          throw new CouponError("Coupons do not apply to your agent rate.");
         // Promotions apply to the rental after the length-of-rental discount.
-        const offer = await promotionQuote(
-          tx,
-          car.id,
-          pricing.rentalAmount - pricing.durationDiscount,
-          v.couponCode,
-          new Date(),
-          true,
-        );
+        // Agents pay their own rate instead.
+        const offer = agentPercent
+          ? NO_OFFER
+          : await promotionQuote(
+              tx,
+              car.id,
+              pricing.rentalAmount - pricing.durationDiscount,
+              v.couponCode,
+              new Date(),
+              true,
+            );
         const total = pricing.total - offer.discountAmount;
         if (v.expectedTotal !== undefined && v.expectedTotal !== total)
           throw new CouponError(
@@ -193,7 +214,10 @@ export async function POST(req: Request) {
                   : []),
               ],
             },
-            termsVersion: "2026-10-draft",
+            agentPercent,
+            termsVersion: agentPercent
+              ? `2026-10-draft+agent-${AGENT_TERMS_VERSION}`
+              : "2026-10-draft",
             termsAcceptedAt: new Date(),
             holdExpiresAt: new Date(
               Date.now() + RESERVATION_HOLD_MINUTES * 60000,

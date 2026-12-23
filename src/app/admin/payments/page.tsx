@@ -6,6 +6,7 @@ import { can } from "@/lib/permissions";
 import { cancellationTerms, getFees } from "@/lib/fees";
 import { VERIFIED_PAYMENT, refundedTotals } from "@/lib/refunds";
 import { RefundControls } from "@/components/refund-controls";
+import { providerLabel } from "@/lib/manual-payments";
 export const dynamic = "force-dynamic";
 export default async function Payments() {
   const current = await requireStaff();
@@ -83,7 +84,8 @@ export default async function Payments() {
               <tr key={p.id}>
                 <td>{p.reference}</td>
                 <td>
-                  {p.provider === "FLUTTERWAVE" ? "Flutterwave" : "Paystack"}
+                  {providerLabel(p.provider, p.method)}
+                  {p.note && <small className="muted"> · {p.note}</small>}
                 </td>
                 <td>{p.booking.reference}</td>
                 <td>{money(p.amount)}</td>
@@ -98,11 +100,8 @@ export default async function Payments() {
                   p.refunds.length > 0 ? (
                     <RefundControls
                       paymentId={p.id}
-                      provider={
-                        p.provider === "FLUTTERWAVE"
-                          ? "Flutterwave"
-                          : "Paystack"
-                      }
+                      provider={providerLabel(p.provider, p.method)}
+                      manual={p.provider === "MANUAL"}
                       refundable={
                         VERIFIED_PAYMENT.includes(p.status)
                           ? p.amount - refundedTotals(p.refunds).committed

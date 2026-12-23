@@ -194,16 +194,23 @@ export function ForgotPassword() {
 }
 export function ResetPassword({
   token,
-  invite = false,
+  invite,
 }: {
   token: string;
-  invite?: boolean;
+  invite?: "staff" | "customer";
 }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   if (done)
-    return invite ? (
+    return invite === "customer" ? (
+      <div className="stack">
+        <p>Your password is set. Sign in to see your booking.</p>
+        <a className="button" href="/sign-in?next=/bookings">
+          Sign in
+        </a>
+      </div>
+    ) : invite ? (
       <div className="stack">
         <p>
           Your password is set. Sign in with your email and new password, then

@@ -27,7 +27,10 @@ export function RefundControls({
   suggestion,
   refunds,
   canRefund,
+  manual = false,
 }: {
+  // A payment staff took directly: the money is handed back by staff.
+  manual?: boolean;
   paymentId: string;
   provider: string;
   refundable: number;
@@ -155,7 +158,9 @@ export function RefundControls({
             const reason = String(new FormData(e.currentTarget).get("reason"));
             if (
               window.confirm(
-                `Send ${money(pesewas)} back to the customer through ${provider}? This cannot be undone.`,
+                manual
+                  ? `Record that ANLIMA paid ${money(pesewas)} back to the customer? Do this once the money has been handed over or sent. The customer is told.`
+                  : `Send ${money(pesewas)} back to the customer through ${provider}? This cannot be undone.`,
               )
             )
               void post(`/api/admin/payments/${paymentId}/refunds`, {

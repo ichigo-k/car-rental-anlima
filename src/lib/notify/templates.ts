@@ -7,6 +7,8 @@ export type BookingForMessage = {
   returnAt: Date;
   location: string;
   total: number;
+  // Money received so far, when known; less than total means a balance is due.
+  paid?: number;
   vehicle: { name: string };
 };
 export const TEMPLATES = [
@@ -74,7 +76,11 @@ export function message(
     case "BOOKING_CONFIRMED":
       return {
         subject: `Your ANLIMA booking ${b.reference} is confirmed`,
-        text: `Hello ${name},\n\nYour payment has been verified and your car is reserved.\n\n${trip}.\nTotal paid: ${money(b.total)}, including the refundable deposit.\n\nPlease bring your driving licence and Ghana Card to pickup.\n\n${manage}`,
+        text: `Hello ${name},\n\nYour payment has been received and your car is reserved.\n\n${trip}.\n${
+          b.paid !== undefined && b.paid < b.total
+            ? `Total: ${money(b.total)}, including the refundable deposit.\nPaid so far: ${money(b.paid)}. Still to pay: ${money(b.total - b.paid)}, before or at pickup.`
+            : `Total paid: ${money(b.total)}, including the refundable deposit.`
+        }\n\nPlease bring your driving licence and Ghana Card to pickup.\n\n${manage}`,
         sms: `ANLIMA: Booking ${b.reference} confirmed. ${b.vehicle.name}, pickup ${when(b.pickup)} at ${b.location}. Bring your licence and Ghana Card.`,
       };
     case "PAYMENT_REVIEW":

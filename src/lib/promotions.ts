@@ -1,6 +1,13 @@
 import { Prisma } from "@prisma/client";
 import { discountFor } from "./discount";
 export class CouponError extends Error {}
+// The quote fields when no offer applies.
+export const NO_OFFER = {
+  discountAmount: 0,
+  promotionId: null,
+  promotionName: null,
+  couponCode: null,
+};
 export async function promotionQuote(
   tx: Prisma.TransactionClient,
   vehicleId: string,
@@ -84,10 +91,5 @@ export async function promotionQuote(
     throw new CouponError(
       "This coupon is invalid, expired, fully used, or does not apply to this car or rental amount.",
     );
-  return {
-    discountAmount: 0,
-    promotionId: null,
-    promotionName: null,
-    couponCode: null,
-  };
+  return NO_OFFER;
 }

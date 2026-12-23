@@ -1,16 +1,23 @@
 import { money } from "./catalogue";
 import { durationDiscountPercent, type Fees } from "./fees";
+import { agentRate } from "./agents";
 // Customer bookings need notice to prepare the car and check documents, and
 // last at least a day (a shorter rental is still charged as a full day).
 export const MIN_NOTICE_HOURS = 2;
 export const MIN_RENTAL_HOURS = 24;
+// Staff recording a booking at the office need no notice, but the pickup
+// cannot be more than an hour in the past.
+export const STAFF_NOTICE_HOURS = -1;
 export function bookingWindowIssue(
   pickup: Date,
   returnAt: Date,
   now = new Date(),
+  noticeHours = MIN_NOTICE_HOURS,
 ) {
-  if (!(pickup.getTime() >= now.getTime() + MIN_NOTICE_HOURS * 3600000))
-    return `Pick-up must be at least ${MIN_NOTICE_HOURS} hours from now.`;
+  if (!(pickup.getTime() >= now.getTime() + noticeHours * 3600000))
+    return noticeHours > 0
+      ? `Pick-up must be at least ${noticeHours} hours from now.`
+      : "The pickup time has already passed.";
   if (!(returnAt.getTime() - pickup.getTime() >= MIN_RENTAL_HOURS * 3600000))
     return `The shortest rental is ${MIN_RENTAL_HOURS} hours. Choose a later return.`;
   return null;
@@ -66,6 +73,9 @@ export function priceRental(
   },
   options: RentalOptions,
   fees: Fees,
+  // An agent partner's discount: it lowers the daily rate and replaces the
+  // length-of-rental discount.
+  agentPercent?: number | null,
 ) {
   if (car.driverOption === "CHAUFFEUR_ONLY" && !options.withDriver)
     throw new PricingError("This car is only available with an ANLIMA driver.");
@@ -78,14 +88,15 @@ export function priceRental(
     throw new PricingError(
       "An additional driver is only needed for self-drive rentals.",
     );
-  const rate = options.withDriver ? car.withDriverRate! : car.dailyRate;
+  const publicRate = options.withDriver ? car.withDriverRate! : car.dailyRate;
+  const rate = agentPercent ? agentRate(publicRate, agentPercent) : publicRate;
   const base = quote(pickup, returnAt, rate, car.deposit);
-  const percent = durationDiscountPercent(fees, base.days);
+  const percent = agentPercent ? 0 : durationDiscountPercent(fees, base.days);
   const durationDiscount = Math.round((base.rentalAmount * percent) / 100);
   const items: QuoteItem[] = [
     {
       kind: "RENTAL",
-      label: `${base.days} day${base.days === 1 ? "" : "s"} × ${money(rate)}${options.withDriver ? " with driver" : ""}`,
+      label: `${base.days} day${base.days === 1 ? "" : "s"} × ${money(rate)}${options.withDriver ? " with driver" : ""}${agentPercent ? " · agent rate" : ""}`,
       amount: base.rentalAmount,
     },
   ];

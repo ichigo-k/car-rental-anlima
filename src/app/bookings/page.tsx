@@ -16,6 +16,9 @@ import { money } from "@/lib/catalogue";
 import { isStaffRole } from "@/lib/auth-redirect";
 import type { Metadata } from "next";
 import { privatePage } from "@/lib/seo";
+import { AgentTermsAccept } from "@/components/agent-terms";
+import { AGENT_TERMS, agentState } from "@/lib/agents";
+import { amountPaid, methodLabel } from "@/lib/manual-payments";
 export const metadata: Metadata = privatePage("My bookings");
 export const dynamic = "force-dynamic";
 export default async function Bookings({
@@ -30,7 +33,15 @@ export default async function Bookings({
     where: { userId: current.user.id },
     include: {
       vehicle: true,
-      payments: { select: { status: true } },
+      payments: {
+        select: {
+          status: true,
+          amount: true,
+          provider: true,
+          method: true,
+          refunds: { select: { amount: true, status: true } },
+        },
+      },
       review: { select: { status: true } },
     },
     orderBy: { createdAt: "desc" },
@@ -59,13 +70,22 @@ export default async function Bookings({
         ? !isHistory(b)
         : true,
   );
-  const [favouriteCount, documents] = await Promise.all([
+  const [favouriteCount, documents, account] = await Promise.all([
     db.favourite.count({ where: { userId: current.user.id } }),
     db.customerDocument.findMany({
       where: { userId: current.user.id },
       select: { kind: true, status: true },
     }),
+    db.user.findUniqueOrThrow({
+      where: { id: current.user.id },
+      select: {
+        agentPercent: true,
+        agentTermsVersion: true,
+        agentTermsAcceptedAt: true,
+      },
+    }),
   ]);
+  const agent = agentState(account);
   // Remind customers with a trip ahead to upload or replace documents.
   const docs = documentSummary(documents);
   const docsNeeded =
@@ -85,6 +105,20 @@ export default async function Bookings({
           <h1>Hello, {current.user.name.split(" ")[0]}.</h1>
           <p>Your reservations, all in one place.</p>
         </div>
+        {agent === "TERMS" && <AgentTermsAccept terms={AGENT_TERMS} />}
+        {agent === "ACTIVE" && (
+          <details className="notice agent-active">
+            <summary>
+              Agent partner · your rate is {account.agentPercent}% off every
+              car&apos;s daily price. Read the agent terms
+            </summary>
+            <ol>
+              {AGENT_TERMS.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+          </details>
+        )}
         {docsNeeded && (
           <p className="notice">
             Upload both sides of your driving licence and Ghana Card before
@@ -233,6 +267,26 @@ export default async function Bookings({
                   <p className="muted">
                     Includes {money(b.deposit)} refundable deposit
                   </p>
+                  {(() => {
+                    const paid = amountPaid(b.payments);
+                    const manual = b.payments.find(
+                      (p) => p.provider === "MANUAL",
+                    );
+                    if (!paid) return null;
+                    return (
+                      <p className="booking-paid">
+                        Paid {money(paid)}
+                        {manual ? ` · ${methodLabel(manual.method)}` : ""}
+                        {paid < b.total &&
+                          !["CANCELLED", "CLOSED"].includes(b.status) && (
+                            <strong>
+                              {" "}
+                              · {money(b.total - paid)} still to pay at pickup
+                            </strong>
+                          )}
+                      </p>
+                    );
+                  })()}
                   {b.status === "PENDING_PAYMENT" && (
                     <ReservationPayment
                       reference={b.reference}

@@ -6,7 +6,8 @@ import { db } from "@/lib/db";
 import { bookingWindowIssue, priceRental, PricingError } from "@/lib/pricing";
 import { getFees } from "@/lib/fees";
 import { rentalOptionsInput } from "@/lib/reservation";
-import { CouponError, promotionQuote } from "@/lib/promotions";
+import { CouponError, NO_OFFER, promotionQuote } from "@/lib/promotions";
+import { AGENT_TERMS_NEEDED, agentState } from "@/lib/agents";
 const input = rentalOptionsInput.extend({
   vehicleId: z.string().min(1).max(128),
   pickup: z.iso.datetime(),
@@ -23,11 +24,27 @@ export async function POST(req: Request) {
   try {
     if (!trustedOrigin(req))
       return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
-    if (!(await session()))
+    const current = await session();
+    if (!current)
       return NextResponse.json(
         { error: "Sign in to check offers." },
         { status: 401 },
       );
+    const agent = await db.user.findUniqueOrThrow({
+      where: { id: current.user.id },
+      select: {
+        agentPercent: true,
+        agentTermsVersion: true,
+        agentTermsAcceptedAt: true,
+      },
+    });
+    const state = agentState(agent);
+    if (state === "TERMS")
+      return NextResponse.json(
+        { error: AGENT_TERMS_NEEDED, code: "AGENT_TERMS" },
+        { status: 403 },
+      );
+    const agentPercent = state === "ACTIVE" ? agent.agentPercent : null;
     const v = input.parse(await req.json());
     const car = await db.vehicle.findUniqueOrThrow({
       where: { id: v.vehicleId },
@@ -41,14 +58,26 @@ export async function POST(req: Request) {
       end = new Date(v.returnAt);
     const issue = bookingWindowIssue(pickup, end);
     if (issue) return NextResponse.json({ error: issue }, { status: 400 });
-    const base = priceRental(pickup, end, car, v, await getFees(db));
-    const offer = await promotionQuote(
-      db,
-      car.id,
-      base.rentalAmount - base.durationDiscount,
-      v.couponCode,
-      new Date(),
+    const base = priceRental(
+      pickup,
+      end,
+      car,
+      v,
+      await getFees(db),
+      agentPercent,
     );
+    if (agentPercent && v.couponCode)
+      throw new CouponError("Coupons do not apply to your agent rate.");
+    // Agents pay their own rate; public offers do not apply on top of it.
+    const offer = agentPercent
+      ? NO_OFFER
+      : await promotionQuote(
+          db,
+          car.id,
+          base.rentalAmount - base.durationDiscount,
+          v.couponCode,
+          new Date(),
+        );
     const items = offer.discountAmount
       ? [
           ...base.items.slice(0, -1),

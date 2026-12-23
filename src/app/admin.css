@@ -1802,3 +1802,69 @@ tr.geofence-open td {
   opacity: 0.6;
   pointer-events: none;
 }
+
+/* Agent partners and payments recorded by staff */
+.admin-top-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.agent-badge {
+  background: #fdf3dc;
+  color: #7a5a12;
+  border-color: #ecd9a6;
+}
+.agent-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 14px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f3;
+}
+.agent-controls h3,
+.agent-controls p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.agent-controls label {
+  display: grid;
+  gap: 4px;
+  max-width: 220px;
+}
+.admin-paid-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #f6f8fa;
+}
+.admin-paid-line strong {
+  color: #b54708;
+}
+.admin-paid-line .admin-edit-form {
+  flex-basis: 100%;
+}
+.record-booking h2 {
+  font-size: 18px;
+  margin: 10px 0 0;
+}
+.record-booking .quote {
+  max-width: 520px;
+}
+.record-booking .quote p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+}
+.agent-badge-line {
+  color: #7a5a12;
+  font-weight: 600;
+}

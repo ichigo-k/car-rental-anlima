@@ -1,3 +1,4 @@
+import { providerLabel } from "./manual-payments";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { statusLabel } from "./booking-status";
 import { settlement } from "./booking-lifecycle";
@@ -186,7 +187,7 @@ async function payments(db: PrismaClient, f: Filters): Promise<Report> {
       reference: p.reference,
       created: p.createdAt,
       verifiedAt: p.verifiedAt,
-      provider: p.provider === "FLUTTERWAVE" ? "Flutterwave" : "Paystack",
+      provider: providerLabel(p.provider, p.method),
       booking: p.booking.reference,
       status: verified
         ? p.status === "SUCCESS"

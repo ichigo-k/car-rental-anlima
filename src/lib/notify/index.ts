@@ -35,16 +35,23 @@ export async function queueBookingMessages(
 ) {
   const b = await tx.booking.findUnique({
     where: { id: bookingId },
-    include: { vehicle: true, user: { select: { email: true } } },
+    include: {
+      vehicle: true,
+      user: { select: { email: true } },
+      payments: { select: { status: true, amount: true } },
+    },
   });
   if (!b) return 0;
+  const paid = b.payments
+    .filter((p) => p.status === "SUCCESS" || p.status === "SUCCESS_REVIEW")
+    .reduce((sum, p) => sum + p.amount, 0);
   const rows: Prisma.NotificationCreateManyInput[] = [];
   const add = (
     audience: Audience,
     channel: "EMAIL" | "SMS",
     recipient: string | null | undefined,
   ) => {
-    const m = message(template, audience, b);
+    const m = message(template, audience, { ...b, paid });
     if (!m || !recipient) return;
     rows.push({
       dedupeKey: `${template}:${b.id}:${key ? `${key}:` : ""}${audience}:${channel}`,
@@ -80,6 +87,7 @@ export const AUTH_TEMPLATES = [
   "AUTH_PHONE_CODE",
   "AUTH_PHONE_RESET_CODE",
   "AUTH_STAFF_INVITE",
+  "AUTH_CUSTOMER_INVITE",
 ] as const;
 const AUTH_EXPIRY_MINUTES = 30;
 const REDACTED = "[removed after sending]";

@@ -8,23 +8,26 @@ import { ROLE_LABELS, type StaffRole } from "./permissions";
 // password creates the email-and-password login; the person then sets up
 // two-step sign-in on their first sign-in, before the dashboard opens.
 export const INVITE_DAYS = 7;
-export async function sendStaffInvite(
-  user: { id: string; email: string; name: string },
-  role: StaffRole,
-  now = new Date(),
-) {
+async function setupLink(userId: string, invite: string, now: Date) {
   // Only the newest link works.
   await db.verification.deleteMany({
-    where: { value: user.id, identifier: { startsWith: "reset-password:" } },
+    where: { value: userId, identifier: { startsWith: "reset-password:" } },
   });
   const token = randomBytes(24).toString("hex");
   const ctx = await auth.$context;
   await ctx.internalAdapter.createVerificationValue({
     identifier: `reset-password:${token}`,
-    value: user.id,
+    value: userId,
     expiresAt: new Date(now.getTime() + INVITE_DAYS * 86400000),
   });
-  const url = `${process.env.BETTER_AUTH_URL}/reset-password?token=${token}&invite=1`;
+  return `${process.env.BETTER_AUTH_URL}/reset-password?token=${token}&invite=${invite}`;
+}
+export async function sendStaffInvite(
+  user: { id: string; email: string; name: string },
+  role: StaffRole,
+  now = new Date(),
+) {
+  const url = await setupLink(user.id, "1", now);
   await queueAuthMessage({
     template: "AUTH_STAFF_INVITE",
     channel: "EMAIL",
@@ -44,6 +47,32 @@ ${url}
 If you did not expect this email, ignore it.`,
   });
 }
-// Staff accounts whose invitation has not been accepted (no password yet).
+// A customer whose booking staff recorded gets a link to choose a password,
+// so they can sign in to see the booking. Customers can also sign in with
+// Google using the same email.
+export async function sendCustomerInvite(
+  user: { id: string; email: string; name: string },
+  reference: string,
+  now = new Date(),
+) {
+  const url = await setupLink(user.id, "customer", now);
+  await queueAuthMessage({
+    template: "AUTH_CUSTOMER_INVITE",
+    channel: "EMAIL",
+    recipient: user.email,
+    subject: "Your ANLIMA account is ready",
+    body: `Hello ${user.name.split(" ")[0]},
+
+The ANLIMA team has booked a car for you (booking ${reference}) and opened an account so you can follow it online.
+
+Open this link within ${INVITE_DAYS} days to choose your password:
+${url}
+
+Then sign in with this email address to see your booking, payments and reminders. You can also sign in with Google if this is a Google email address.
+
+If you did not expect this email, contact ANLIMA.`,
+  });
+}
+// Accounts whose invitation has not been accepted (no password yet).
 export const awaitingSetup = (accounts: { providerId: string }[]) =>
   !accounts.some((a) => a.providerId === "credential");

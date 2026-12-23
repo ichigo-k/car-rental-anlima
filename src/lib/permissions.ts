@@ -16,6 +16,10 @@ const grants = {
   "charge.propose": ["ADMIN", "MANAGER", "AGENT"],
   "charge.decide": ["ADMIN", "MANAGER", "FINANCE"],
   "customer.read": ["ADMIN", "MANAGER", "AGENT"],
+  // Making a customer an agent partner and setting their rate.
+  "customer.agent": ["ADMIN", "MANAGER"],
+  // Booking for a customer and recording cash or direct payments.
+  "booking.record": ["ADMIN", "MANAGER"],
   "enquiry.read": ["ADMIN", "MANAGER", "AGENT"],
   "vehicle.write": ["ADMIN", "MANAGER", "FLEET"],
   "vehicle.delete": ["ADMIN", "MANAGER"],

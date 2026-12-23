@@ -132,7 +132,7 @@ const audit = (
 ) => db.auditEvent.create({ data: { actorId, action, entityId, detail } });
 
 // Tell the customer once the provider has accepted the refund.
-async function queueRefundMessage(refund: Refund) {
+async function queueRefundMessage(refund: Refund, byStaff = false) {
   const b = await db.booking.findUnique({
     where: { id: refund.bookingId },
     include: { user: { select: { email: true } } },
@@ -141,7 +141,9 @@ async function queueRefundMessage(refund: Refund) {
   const name = b.customerName?.split(" ")[0] || "there";
   const email = b.customerEmail ?? b.user.email;
   const sms = smsNumber(b.phone);
-  const text = `Hello ${name},\n\nWe have started a refund of ${money(refund.amount)} for booking ${b.reference}. It goes back to the card or Mobile Money wallet you paid with. Refunds usually arrive within 3 to 15 working days, depending on your bank or network.\n\nANLIMA Car Rental`;
+  const text = byStaff
+    ? `Hello ${name},\n\nANLIMA has paid you back ${money(refund.amount)} for booking ${b.reference}. If you have not received it, contact our team.\n\nANLIMA Car Rental`
+    : `Hello ${name},\n\nWe have started a refund of ${money(refund.amount)} for booking ${b.reference}. It goes back to the card or Mobile Money wallet you paid with. Refunds usually arrive within 3 to 15 working days, depending on your bank or network.\n\nANLIMA Car Rental`;
   const rows = [
     email && {
       channel: "EMAIL",
@@ -153,7 +155,9 @@ async function queueRefundMessage(refund: Refund) {
       channel: "SMS",
       recipient: sms,
       subject: null,
-      body: `ANLIMA: refund of ${money(refund.amount)} for ${b.reference} started. It usually arrives within 3-15 working days.`,
+      body: byStaff
+        ? `ANLIMA: we have paid you back ${money(refund.amount)} for ${b.reference}.`
+        : `ANLIMA: refund of ${money(refund.amount)} for ${b.reference} started. It usually arrives within 3-15 working days.`,
     },
   ].filter(Boolean) as {
     channel: string;
@@ -218,6 +222,26 @@ export async function issueRefund(input: {
     return { created, payment };
   });
   const { created, payment } = refund;
+  // Money taken by staff is paid back by staff: the refund is recorded as
+  // done, with nothing sent to a provider.
+  if (payment.provider === "MANUAL") {
+    const saved = await db.refund.update({
+      where: { id: created.id },
+      data: {
+        status: "PROCESSED",
+        providerStatus: "paid back by staff",
+        processedAt: new Date(),
+      },
+    });
+    await audit(
+      input.actorId,
+      "REFUND_RECORDED",
+      payment.bookingId,
+      `${payment.reference}: ${created.amount} paid back by staff`,
+    );
+    await queueRefundMessage(saved, true);
+    return saved;
+  }
   try {
     const result = await createAtProvider(
       payment.provider,
@@ -267,6 +291,7 @@ export async function issueRefund(input: {
 export async function refreshRefund(
   refund: Refund & { payment: { provider: string } },
 ) {
+  if (refund.payment.provider === "MANUAL") return refund;
   if (refund.status !== "PENDING" || !refund.providerRefundId) return refund;
   const raw = await statusAtProvider(
     refund.payment.provider,
