@@ -1868,3 +1868,44 @@ tr.geofence-open td {
   color: #7a5a12;
   font-weight: 600;
 }
+
+/* Staff uploading a customer's documents */
+.staff-documents {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf0f3;
+}
+.staff-documents h3 {
+  margin: 0 0 4px;
+}
+.staff-documents ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.staff-documents li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid #e3e8ed;
+  border-radius: 10px;
+}
+.staff-documents li > span {
+  display: grid;
+  flex: 1 1 100%;
+}
+.staff-documents small {
+  color: #6a767b;
+}
+.staff-documents label.button {
+  cursor: pointer;
+}
+.staff-documents label.button.disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}

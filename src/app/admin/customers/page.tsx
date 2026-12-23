@@ -10,6 +10,7 @@ import {
 } from "@/lib/documents";
 import { DocumentReview } from "@/components/document-review";
 import { AgentControls } from "@/components/agent-controls";
+import { StaffDocuments } from "@/components/staff-documents";
 import { agentState } from "@/lib/agents";
 export const dynamic = "force-dynamic";
 const SUMMARY_LABEL = {
@@ -172,6 +173,17 @@ export default async function Customers({
                 </ul>
               ) : (
                 <p className="muted">No documents uploaded.</p>
+              )}
+              {canReview && (
+                <StaffDocuments
+                  userId={c.id}
+                  docs={Object.fromEntries(
+                    c.documents.map((d) => [
+                      d.kind,
+                      { id: d.id, status: d.status },
+                    ]),
+                  )}
+                />
               )}
               {canAgent && (
                 <AgentControls

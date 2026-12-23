@@ -26,3 +26,12 @@ On any unpaid, confirmed or active booking with money still owed, **Record payme
 ## Refunds of directly paid money
 
 In **Admin › Payments**, refunding a payment recorded by staff does not go through Paystack or Flutterwave. It records that ANLIMA paid the money back, and the customer is told. Only use it once the money has been handed over or sent.
+
+## Uploading a customer's documents
+
+Staff can save a customer's driving licence and Ghana Card (front and back) to their account, for example when a walk-in customer will never sign in. Photograph or scan the originals, then use **Upload documents for the customer**:
+
+- right after **Record a booking**, on the confirmation screen, or
+- at any time in **Admin › Customers**, inside the customer's card.
+
+Staff uploads are approved at once (staff have seen the originals) and replace anything uploaded before. They are encrypted like customer uploads, and each upload is in the activity history. Administrators, managers and rental agents can do this. If the customer later uploads a new copy themselves, it goes back to "to review".

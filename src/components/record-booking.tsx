@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { money } from "@/lib/catalogue";
 import { PaymentFields, readPayment } from "./record-payment";
+import { StaffDocuments } from "./staff-documents";
 
 type Car = {
   id: string;
@@ -33,6 +34,8 @@ export function RecordBooking({ cars }: { cars: Car[] }) {
     reference: string;
     invited: boolean;
     email: string;
+    userId: string;
+    documents: Record<string, { id: string; status: string }>;
   } | null>(null);
   const car = cars.find((c) => c.id === carId);
   const withDriver =
@@ -78,6 +81,7 @@ export function RecordBooking({ cars }: { cars: Car[] }) {
           {done.invited &&
             ` We also emailed ${done.email} a link to choose a password, so they can sign in and see the booking.`}
         </p>
+        <StaffDocuments userId={done.userId} docs={done.documents} />
         <div className="admin-form-actions">
           <Link
             className="button small"

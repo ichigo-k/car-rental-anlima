@@ -14,13 +14,8 @@ import { detectImage } from "./photos";
 // Customer licence and Ghana Card scans. Each file is encrypted with
 // AES-256-GCM before it is written, with a key derived from the identity
 // secret, so a copy of the disk or a backup alone cannot be read.
-export const DOCUMENT_KINDS = {
-  LICENCE_FRONT: "Driving licence (front)",
-  LICENCE_BACK: "Driving licence (back)",
-  ID_FRONT: "Ghana Card (front)",
-  ID_BACK: "Ghana Card (back)",
-} as const;
-export type DocumentKind = keyof typeof DOCUMENT_KINDS;
+import { DOCUMENT_KINDS, type DocumentKind } from "./documents-labels";
+export { DOCUMENT_KINDS, type DocumentKind };
 export const isDocumentKind = (k: unknown): k is DocumentKind =>
   typeof k === "string" && k in DOCUMENT_KINDS;
 export const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024;
@@ -92,13 +87,18 @@ export async function deleteDocumentFile(storageKey: string) {
 }
 
 // Saves a customer's document, replacing (and deleting) their previous one of
-// the same kind.
+// the same kind. Staff who upload a document after seeing the original card
+// pass their id, and it is approved at once.
 export async function storeDocument(
   db: PrismaClient,
   userId: string,
   kind: DocumentKind,
   bytes: Uint8Array,
+  approvedBy?: string,
 ) {
+  const review = approvedBy
+    ? { status: "APPROVED", reviewedBy: approvedBy, reviewedAt: new Date() }
+    : { status: "PENDING", reviewedBy: null, reviewedAt: null };
   const saved = await saveDocumentFile(bytes);
   try {
     const previous = await db.customerDocument.findUnique({
@@ -106,13 +106,11 @@ export async function storeDocument(
     });
     const doc = await db.customerDocument.upsert({
       where: { userId_kind: { userId, kind } },
-      create: { userId, kind, ...saved },
+      create: { userId, kind, ...saved, ...review },
       update: {
         ...saved,
-        status: "PENDING",
+        ...review,
         rejectionReason: null,
-        reviewedBy: null,
-        reviewedAt: null,
         createdAt: new Date(),
       },
     });

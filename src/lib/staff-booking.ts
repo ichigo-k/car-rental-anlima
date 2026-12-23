@@ -270,7 +270,18 @@ export async function recordStaffBooking(
   deliverSoon();
   if (result.invite)
     await sendCustomerInvite(result.user, result.booking.reference);
-  return { reference: result.booking.reference, invited: result.invite };
+  const documents = await db.customerDocument.findMany({
+    where: { userId: result.user.id },
+    select: { id: true, kind: true, status: true },
+  });
+  return {
+    reference: result.booking.reference,
+    invited: result.invite,
+    userId: result.user.id,
+    documents: Object.fromEntries(
+      documents.map((d) => [d.kind, { id: d.id, status: d.status }]),
+    ),
+  };
 }
 
 // Records cash or another direct payment on an existing booking. An unpaid
