@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // A date and time picker for one car: days with no free time (already
 // booked, blocked, or too soon) are greyed out and cannot be chosen, and the
@@ -45,6 +45,23 @@ export function DateTimeField({
   const id = useId();
   const chosen = parse(value);
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // Clicking or tapping outside, or pressing Escape, closes the calendar.
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
   const [month, setMonth] = useState(() => {
     const d = chosen ?? new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -84,7 +101,7 @@ export function DateTimeField({
       })
     : "Choose date & time";
   return (
-    <div className="dt-field" data-tour={tour}>
+    <div className="dt-field" data-tour={tour} ref={box}>
       <span className="dt-label" id={`${id}-label`}>
         {label}
       </span>
