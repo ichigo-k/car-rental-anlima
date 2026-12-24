@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SectionHeading } from "@/components/marketing-sections";
 import { Header, Footer } from "@/components/header";
 import { FleetBrowser } from "@/components/fleet-browser";
+import { withAvailability } from "@/lib/availability";
 import { Testimonials } from "@/components/testimonials";
 import { publicReviews } from "@/lib/reviews";
 import { VehicleCard } from "@/components/vehicle-card";
@@ -26,16 +27,20 @@ export default async function Fleet({
   // Searches made before results had their own page.
   if (q.pickup || q.returnAt)
     redirect(`/search?${new URLSearchParams(q as Record<string, string>)}`);
-  const cars = await db.vehicle.findMany({
-    where: { status: "AVAILABLE" },
-    orderBy: { dailyRate: "asc" },
-  });
+  const cars = await withAvailability(
+    await db.vehicle.findMany({
+      where: { status: "AVAILABLE" },
+      orderBy: { dailyRate: "asc" },
+    }),
+  );
   const reviews = await publicReviews(db);
-  const featured = await db.vehicle.findMany({
-    where: { status: "AVAILABLE" },
-    orderBy: { createdAt: "asc" },
-    take: 4,
-  });
+  const featured = await withAvailability(
+    await db.vehicle.findMany({
+      where: { status: "AVAILABLE" },
+      orderBy: { createdAt: "asc" },
+      take: 4,
+    }),
+  );
   return (
     <>
       <section className="design-hero cars-hero">

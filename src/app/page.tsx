@@ -1,3 +1,4 @@
+import { withAvailability } from "@/lib/availability";
 import Image from "next/image";
 import { Poppins } from "next/font/google";
 import Link from "next/link";
@@ -29,11 +30,13 @@ const heroFont = Poppins({
 });
 export default async function Home() {
   const reviews = await publicReviews(db);
-  const fleet = await db.vehicle.findMany({
-    where: { status: "AVAILABLE" },
-    orderBy: { dailyRate: "asc" },
-    take: 4,
-  });
+  const fleet = await withAvailability(
+    await db.vehicle.findMany({
+      where: { status: "AVAILABLE" },
+      orderBy: { dailyRate: "asc" },
+      take: 4,
+    }),
+  );
   return (
     <>
       <main className="figma-home">

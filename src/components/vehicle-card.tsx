@@ -17,7 +17,19 @@ export type PublicVehicle = {
   fuel?: string;
   driverOption?: string;
   withDriverRate?: number | null;
+  // Set when the car is out right now; until is when it is free again.
+  busy?: { until: string | null } | null;
 };
+// "Not available until 27 Dec" in Ghana time.
+export function busyLabel(busy: { until: string | null }) {
+  return busy.until
+    ? `Not available until ${new Date(busy.until).toLocaleDateString("en-GB", {
+        timeZone: "Africa/Accra",
+        day: "numeric",
+        month: "short",
+      })}`
+    : "Not available right now";
+}
 export function VehicleCard({
   car,
   query = "",
@@ -40,6 +52,9 @@ export function VehicleCard({
       <Link href={`/fleet/${car.slug}${query}`} className="vehicle-card-link">
         <div className="design-vehicle-photo">
           <VehicleImage slug={car.slug} image={car.image} name={car.name} />
+          {car.busy && (
+            <span className="vehicle-busy">{busyLabel(car.busy)}</span>
+          )}
           <span className="vehicle-category">
             {detailed ? `${money(rate)} / day` : car.category}
           </span>

@@ -9,6 +9,8 @@ import { session } from "@/lib/auth";
 import { isStaffRole } from "@/lib/auth-redirect";
 import { FavouriteButton } from "@/components/favourites";
 import { CarGallery } from "@/components/car-gallery";
+import { busyLabel } from "@/components/vehicle-card";
+import { withAvailability } from "@/lib/availability";
 import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { money } from "@/lib/catalogue";
 import { documentSummary, documentsReady } from "@/lib/documents";
@@ -49,6 +51,7 @@ export default async function Detail({
     },
   });
   if (!car) notFound();
+  const [{ busy }] = await withAvailability([car]);
   const photos = car.photos.length
     ? car.photos.map((p) => vehiclePhotoUrl(p.storageKey))
     : [car.image];
@@ -95,6 +98,14 @@ export default async function Detail({
             />
             <p className="eyebrow">{car.category}</p>
             <h1>{car.name}</h1>
+            {busy && (
+              <p className="notice car-busy-notice">
+                {busyLabel(busy)}
+                {busy.until
+                  ? `, ${new Date(busy.until).toLocaleTimeString("en-GB", { timeZone: "Africa/Accra", hour: "2-digit", minute: "2-digit" })}. You can still book it for dates after that.`
+                  : ". You can book it for later dates."}
+              </p>
+            )}
             <div className="car-summary-rate">
               <strong>{money(car.dailyRate)}</strong>
               <span> / day</span>

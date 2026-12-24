@@ -62,7 +62,7 @@ summary:focus-visible {
   width: 154px;
 }
 
-.design-header>nav {
+.design-header > nav {
   margin-left: auto;
   gap: 28px;
   font-size: 13px;
@@ -116,7 +116,7 @@ summary:focus-visible {
   color: #947018;
 }
 
-.welcome-hero>p:not(.location-note) {
+.welcome-hero > p:not(.location-note) {
   font-size: 16px;
   color: #647181;
   line-height: 1.7;
@@ -135,8 +135,8 @@ summary:focus-visible {
   text-align: left;
 }
 
-.home-search>p,
-.fleet-search-panel>p {
+.home-search > p,
+.fleet-search-panel > p {
   font-size: 11px;
   color: #647181;
   margin: 12px 5px 0;
@@ -157,7 +157,7 @@ summary:focus-visible {
   gap: 10px;
 }
 
-.design-search label>img {
+.design-search label > img {
   width: 19px;
   height: 22px;
   object-fit: contain;
@@ -206,12 +206,12 @@ summary:focus-visible {
   position: relative;
 }
 
-.journey-photo>img {
+.journey-photo > img {
   object-fit: cover;
   object-position: 60% center;
 }
 
-.journey-photo>div {
+.journey-photo > div {
   position: absolute;
   inset: auto 0 0;
   padding: 50px 25px 25px;
@@ -445,7 +445,7 @@ summary:focus-visible {
   gap: 20px;
 }
 
-.rental-process li>span {
+.rental-process li > span {
   font-size: 13px;
   width: 37px;
   height: 37px;
@@ -509,7 +509,7 @@ summary:focus-visible {
   font-size: 10px;
 }
 
-.fleet-page-heading>p:last-child {
+.fleet-page-heading > p:last-child {
   color: #647181;
   font-size: 14px;
 }
@@ -547,7 +547,7 @@ summary:focus-visible {
   color: white;
 }
 
-.filter-bar>input {
+.filter-bar > input {
   max-width: 270px;
   padding: 13px 16px;
   font-size: 12px;
@@ -645,12 +645,12 @@ summary:focus-visible {
   gap: 20px;
 }
 
-.reservation-car-summary>h3 {
+.reservation-car-summary > h3 {
   font-size: 16px;
   margin: 25px 0 10px;
 }
 
-.reservation-car-summary>p:not(.eyebrow) {
+.reservation-car-summary > p:not(.eyebrow) {
   color: #647181;
   font-size: 13px;
 }
@@ -772,10 +772,12 @@ summary:focus-visible {
 .auth-left-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(160deg,
-      rgba(1, 45, 90, 0.82) 0%,
-      rgba(1, 45, 90, 0.5) 55%,
-      rgba(1, 45, 90, 0.72) 100%);
+  background: linear-gradient(
+    160deg,
+    rgba(1, 45, 90, 0.82) 0%,
+    rgba(1, 45, 90, 0.5) 55%,
+    rgba(1, 45, 90, 0.72) 100%
+  );
   z-index: 1;
 }
 
@@ -892,7 +894,10 @@ summary:focus-visible {
   color: var(--navy);
   padding: 13px 18px;
   gap: 12px;
-  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .social-login-button:hover:not(:disabled) {
@@ -923,7 +928,9 @@ summary:focus-visible {
   background: transparent;
   color: #6b7a8d;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
 .auth-form-wrap .filter-tabs button.selected {
@@ -956,7 +963,9 @@ summary:focus-visible {
   padding: 13px 14px;
   font-size: 14px;
   color: var(--navy);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .auth-form-wrap .stack input:focus {
@@ -1140,7 +1149,7 @@ summary:focus-visible {
   font-size: 12px;
 }
 
-.sidebar-profile>div {
+.sidebar-profile > div {
   min-width: 0;
 }
 
@@ -1157,7 +1166,7 @@ summary:focus-visible {
   text-overflow: ellipsis;
 }
 
-.account-sidebar>button {
+.account-sidebar > button {
   font-size: 11px;
   align-self: start;
 }
@@ -1208,7 +1217,7 @@ summary:focus-visible {
   margin: 0 0 8px;
 }
 
-.customer-page .page-heading>p:not(.account-breadcrumb) {
+.customer-page .page-heading > p:not(.account-breadcrumb) {
   font-size: 13px;
   color: #647181;
 }
@@ -1235,12 +1244,12 @@ summary:focus-visible {
   background: var(--soft-gold);
 }
 
-.account-summary>span {
+.account-summary > span {
   font-size: 12px;
   font-weight: 600;
 }
 
-.account-summary>strong {
+.account-summary > strong {
   display: block;
   font-size: 45px;
   line-height: 1.2;
@@ -1306,14 +1315,14 @@ summary:focus-visible {
   align-items: start;
 }
 
-.booking-row>.vehicle-image {
+.booking-row > .vehicle-image {
   border-radius: 10px;
   background: #f4f6f8;
   overflow: hidden;
   width: 100%;
 }
 
-.booking-row>.vehicle-image img {
+.booking-row > .vehicle-image img {
   width: 100%;
   height: 115px;
   object-fit: contain;
@@ -1389,7 +1398,7 @@ summary:focus-visible {
   padding-top: 25px;
 }
 
-.design-footer-bottom>img {
+.design-footer-bottom > img {
   background: white;
   border-radius: 7px;
   padding: 6px;
@@ -1415,7 +1424,7 @@ summary:focus-visible {
   margin-bottom: 18px;
 }
 
-.rental-home .design-faq>div:first-child p {
+.rental-home .design-faq > div:first-child p {
   font-size: 13px;
   color: #647181;
   line-height: 1.8;
@@ -1450,7 +1459,7 @@ summary:focus-visible {
   height: 25px;
 }
 
-.faq-list details>p {
+.faq-list details > p {
   padding: 16px 12px 8px;
   font-size: 12px;
   line-height: 1.8;
@@ -1473,7 +1482,7 @@ summary:focus-visible {
     padding-inline: 28px;
   }
 
-  .design-header>nav {
+  .design-header > nav {
     gap: 18px;
     font-size: 12px;
   }
@@ -1524,7 +1533,7 @@ summary:focus-visible {
     margin-bottom: 14px;
   }
 
-  .journey-photo>img {
+  .journey-photo > img {
     object-position: 59% center;
   }
 
@@ -1548,7 +1557,7 @@ summary:focus-visible {
     grid-template-columns: 120px minmax(0, 1fr);
   }
 
-  .customer-page .booking-row>div:last-child {
+  .customer-page .booking-row > div:last-child {
     grid-column: 2;
   }
 
@@ -1566,7 +1575,7 @@ summary:focus-visible {
     margin-left: auto;
   }
 
-  .design-header>nav {
+  .design-header > nav {
     display: none;
   }
 
@@ -1603,7 +1612,7 @@ summary:focus-visible {
     gap: 10px;
   }
 
-  .account-summary>span {
+  .account-summary > span {
     font-size: 10px;
   }
 }
@@ -1633,7 +1642,7 @@ summary:focus-visible {
     width: 118px;
   }
 
-  .design-header>.button {
+  .design-header > .button {
     display: none;
   }
 
@@ -1658,7 +1667,7 @@ summary:focus-visible {
     font-size: clamp(32px, 7.7vw, 50px);
   }
 
-  .welcome-hero>p:not(.location-note) {
+  .welcome-hero > p:not(.location-note) {
     font-size: 13px;
   }
 
@@ -1681,7 +1690,7 @@ summary:focus-visible {
     gap: 7px;
   }
 
-  .design-search label>img {
+  .design-search label > img {
     width: 15px;
     height: 19px;
     margin-top: 3px;
@@ -1772,7 +1781,7 @@ summary:focus-visible {
     margin-left: 0;
   }
 
-  .account-invitation>svg {
+  .account-invitation > svg {
     display: none;
   }
 
@@ -1780,7 +1789,7 @@ summary:focus-visible {
     padding-top: 30px;
   }
 
-  .fleet-page-heading>p:last-child {
+  .fleet-page-heading > p:last-child {
     font-size: 12px;
   }
 
@@ -1795,7 +1804,7 @@ summary:focus-visible {
     padding-inline: 12px;
   }
 
-  .filter-bar>input {
+  .filter-bar > input {
     max-width: none;
     width: 100%;
   }
@@ -1806,7 +1815,7 @@ summary:focus-visible {
     flex-direction: column;
   }
 
-  .fleet-results-toolbar>div {
+  .fleet-results-toolbar > div {
     width: 100%;
   }
 
@@ -1845,8 +1854,8 @@ summary:focus-visible {
     flex-wrap: wrap;
   }
 
-  .reservation-car-summary>h3,
-  .reservation-car-summary>h3+p {
+  .reservation-car-summary > h3,
+  .reservation-car-summary > h3 + p {
     display: none;
   }
 
@@ -1946,7 +1955,7 @@ summary:focus-visible {
     display: none;
   }
 
-  .account-sidebar>button {
+  .account-sidebar > button {
     grid-column: 2;
     grid-row: 1;
     align-self: center;
@@ -1975,7 +1984,7 @@ summary:focus-visible {
     grid-column: 1/-1;
   }
 
-  .account-summary:first-child>strong {
+  .account-summary:first-child > strong {
     margin-block: 10px;
   }
 
@@ -1983,7 +1992,7 @@ summary:focus-visible {
     min-height: 0;
   }
 
-  .account-summary>strong {
+  .account-summary > strong {
     font-size: 35px;
   }
 
@@ -2001,13 +2010,13 @@ summary:focus-visible {
     font-size: 16px;
   }
 
-  .customer-page .booking-row>div:last-child {
+  .customer-page .booking-row > div:last-child {
     grid-column: 1/-1;
     border-top: 1px solid #edf0f3;
     padding-top: 15px;
   }
 
-  .booking-row>.vehicle-image img {
+  .booking-row > .vehicle-image img {
     height: 85px;
   }
 
@@ -2074,10 +2083,12 @@ summary:focus-visible {
 .page-state-photo-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg,
-      rgba(1, 45, 90, 0.55) 0%,
-      rgba(1, 45, 90, 0.1) 60%,
-      transparent 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(1, 45, 90, 0.55) 0%,
+    rgba(1, 45, 90, 0.1) 60%,
+    transparent 100%
+  );
   z-index: 1;
 }
 
@@ -2105,7 +2116,7 @@ summary:focus-visible {
   order: 1;
 }
 
-.page-state-panel>.header {
+.page-state-panel > .header {
   border-bottom: 1px solid #edf1f4;
   padding-inline: 40px;
 }
@@ -2199,7 +2210,9 @@ summary:focus-visible {
   border: 1px solid #dce5ee;
   border-radius: 50%;
   font-size: 14px;
-  transition: border-color 0.2s, background 0.2s;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 
 .page-state-home:hover .page-state-home-arrow {
@@ -2363,7 +2376,6 @@ summary:focus-visible {
 }
 
 @media (max-width: 760px) {
-
   /* Page state responsive */
   .page-state-shell {
     grid-template-columns: 1fr;
@@ -2379,7 +2391,7 @@ summary:focus-visible {
     order: 2;
   }
 
-  .page-state-panel>.header {
+  .page-state-panel > .header {
     padding-inline: 20px;
   }
 
@@ -2484,7 +2496,7 @@ summary:focus-visible {
   }
 
   .welcome-hero h1,
-  .welcome-hero>p,
+  .welcome-hero > p,
   .hero-actions {
     animation: journey-enter 0.5s ease-out both;
   }
@@ -2504,4 +2516,22 @@ summary:focus-visible {
       transform: translateY(0);
     }
   }
+}
+/* A car that is out right now */
+.design-vehicle-photo {
+  position: relative;
+}
+.vehicle-busy {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #142c36e6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+.car-busy-notice {
+  margin: 8px 0 12px;
 }
