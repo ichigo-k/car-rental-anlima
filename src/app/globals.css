@@ -375,8 +375,10 @@ img {
   transition: transform 0.5s;
 }
 
-.vehicle-card:hover img {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .vehicle-card:hover img {
+    transform: scale(1.04);
+  }
 }
 
 .vehicle-info {

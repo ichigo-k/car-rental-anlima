@@ -122,8 +122,11 @@ p {
 .design-vehicle .vehicle-image img {
   transition: transform 400ms ease;
 }
-.design-vehicle:hover .vehicle-image img {
-  transform: scale(1.04);
+/* Only with a mouse: on phones a tap left the photo stuck zoomed in. */
+@media (hover: hover) {
+  .design-vehicle:hover .vehicle-image img {
+    transform: scale(1.04);
+  }
 }
 /* Small card text was 10-11px; lift it to a readable size. */
 .design-vehicle .vehicle-specs,

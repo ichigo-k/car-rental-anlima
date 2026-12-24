@@ -710,9 +710,10 @@ h3 {
   border-radius: 5px;
   box-shadow: none;
 }
+/* Show the whole car, not a cropped close-up. */
 .detailed-vehicle .vehicle-image img {
   height: 174px;
-  object-fit: cover;
+  object-fit: contain;
 }
 .detailed-vehicle .vehicle-image {
   border-radius: 10px;
