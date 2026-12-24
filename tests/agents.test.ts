@@ -11,6 +11,7 @@ import {
   NO_OPTIONS,
   priceRental,
   STAFF_NOTICE_HOURS,
+  staffNoticeHours,
 } from "../src/lib/pricing";
 import { DEFAULT_FEES } from "../src/lib/fees";
 import { amountPaid, manualPaymentInput } from "../src/lib/manual-payments";
@@ -153,4 +154,13 @@ test("only administrators and managers record bookings or set agent rates", () =
     assert.ok(!can("FINANCE", p));
     assert.ok(!can("CUSTOMER", p));
   }
+});
+
+test("the one-off backdating exception ends after 25 December 2026", () => {
+  assert.equal(staffNoticeHours(new Date("2026-12-24T12:00:00Z")), -72);
+  assert.equal(staffNoticeHours(new Date("2026-12-25T23:59:00Z")), -72);
+  assert.equal(
+    staffNoticeHours(new Date("2026-12-26T00:00:00Z")),
+    STAFF_NOTICE_HOURS,
+  );
 });

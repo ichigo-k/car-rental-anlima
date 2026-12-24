@@ -8,6 +8,12 @@ export const MIN_RENTAL_HOURS = 24;
 // Staff recording a booking at the office need no notice, but the pickup
 // cannot be more than an hour in the past.
 export const STAFF_NOTICE_HOURS = -1;
+// A one-off exception: until the end of 25 December 2026 (Ghana time) staff
+// may record a rental whose pickup was up to 3 days ago, for a car already
+// handed over. After that the normal rule applies again by itself.
+export const BACKDATE_UNTIL = new Date("2026-12-26T00:00:00Z");
+export const staffNoticeHours = (now = new Date()) =>
+  now < BACKDATE_UNTIL ? -72 : STAFF_NOTICE_HOURS;
 export function bookingWindowIssue(
   pickup: Date,
   returnAt: Date,

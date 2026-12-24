@@ -8,7 +8,7 @@ import {
   bookingWindowIssue,
   overlaps,
   priceRental,
-  STAFF_NOTICE_HOURS,
+  staffNoticeHours,
 } from "./pricing";
 import { smsNumber } from "./phone";
 import { AGENT_TERMS_VERSION, agentState } from "./agents";
@@ -70,7 +70,7 @@ async function priceFor(
     pickup,
     returnAt,
     new Date(),
-    STAFF_NOTICE_HOURS,
+    staffNoticeHours(),
   );
   if (issue) throw new StaffBookingError(issue);
   try {
