@@ -10,7 +10,7 @@ import { isStaffRole } from "@/lib/auth-redirect";
 import { FavouriteButton } from "@/components/favourites";
 import { CarGallery } from "@/components/car-gallery";
 import { busyLabel } from "@/components/vehicle-card";
-import { withAvailability } from "@/lib/availability";
+import { busyRanges, withAvailability } from "@/lib/availability";
 import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { money } from "@/lib/catalogue";
 import { documentSummary, documentsReady } from "@/lib/documents";
@@ -51,7 +51,10 @@ export default async function Detail({
     },
   });
   if (!car) notFound();
-  const [{ busy }] = await withAvailability([car]);
+  const [[{ busy }], taken] = await Promise.all([
+    withAvailability([car]),
+    busyRanges(car.id),
+  ]);
   const photos = car.photos.length
     ? car.photos.map((p) => vehiclePhotoUrl(p.storageKey))
     : [car.image];
@@ -149,6 +152,7 @@ export default async function Detail({
               initial={q}
               documents={documents}
               documentsReady={documentsReady(documentSummary(documents))}
+              bookedTimes={taken}
               user={
                 current
                   ? {

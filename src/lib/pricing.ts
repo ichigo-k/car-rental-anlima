@@ -145,6 +145,30 @@ export function priceRental(
     total: base.rentalAmount - durationDiscount + extrasAmount + car.deposit,
   };
 }
+// The first taken period that a chosen pickup and return would overlap.
+export function clashWith(
+  busy: { start: string; end: string }[],
+  pickup: Date,
+  returnAt: Date,
+) {
+  return (
+    busy.find(
+      (r) => pickup < new Date(r.end) && returnAt > new Date(r.start),
+    ) ?? null
+  );
+}
+const ghanaTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", {
+    timeZone: "Africa/Accra",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+export const busyPeriod = (r: { start: string; end: string }) =>
+  `${ghanaTime(r.start)} to ${ghanaTime(r.end)}`;
+export const clashMessage = (r: { start: string; end: string }) =>
+  `This car is already booked from ${busyPeriod(r)} (Ghana time). Choose dates outside that time, or another car.`;
 export const blockingWhere = (now: Date) => ({
   OR: [
     { status: { in: ["CONFIRMED", "CHECKED_OUT"] } },

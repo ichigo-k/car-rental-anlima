@@ -6,7 +6,17 @@ import Stepper, { Step } from "./stepper/Stepper";
 import { DocumentUpload } from "./document-upload";
 import { money } from "@/lib/catalogue";
 import { displayPhone } from "@/lib/phone";
-import { bookingWindowIssue, quote, type QuoteItem } from "@/lib/pricing";
+import { DateTimeField } from "./date-time-field";
+import {
+  bookingWindowIssue,
+  busyPeriod,
+  MIN_NOTICE_HOURS,
+  MIN_RENTAL_HOURS,
+  clashMessage,
+  clashWith,
+  quote,
+  type QuoteItem,
+} from "@/lib/pricing";
 import {
   ghanaCardInput,
   licenceValidThrough,
@@ -51,7 +61,10 @@ export function BookingForm({
   user,
   documents = [],
   documentsReady = false,
+  bookedTimes = [],
 }: {
+  // Times the car is already taken; dates overlapping them are refused.
+  bookedTimes?: { start: string; end: string }[];
   car: BookingCar;
   initial: Record<string, string | undefined>;
   user: Customer | null;
@@ -108,6 +121,37 @@ export function BookingForm({
     setValues((v) => ({ ...v, [key]: value }));
     setError("");
   }
+  // Times the car is taken, and the times each date field may offer.
+  const taken = bookedTimes.map((r) => ({
+    start: new Date(r.start).getTime(),
+    end: new Date(r.end).getTime(),
+  }));
+  const pickupAllowed = (t: Date) => {
+    const x = t.getTime(),
+      now = Date.now();
+    return (
+      x >= now + MIN_NOTICE_HOURS * 3600000 &&
+      x <= now + 365 * 86400000 &&
+      !taken.some((r) => x >= r.start && x < r.end)
+    );
+  };
+  const returnFits = (pickupValue: string, t: Date) => {
+    const p = new Date(pickupValue).getTime(),
+      x = t.getTime();
+    return (
+      Number.isFinite(p) &&
+      x >= p + MIN_RENTAL_HOURS * 3600000 &&
+      x <= p + 90 * 86400000 &&
+      !taken.some((r) => r.start < x && r.end > p)
+    );
+  };
+  const returnAllowed = (t: Date) => returnFits(values.pickup, t);
+  function choosePickup(v: string) {
+    field("pickup", v);
+    // A return that no longer fits the new pickup is cleared.
+    if (values.returnAt && !returnFits(v, new Date(values.returnAt)))
+      field("returnAt", "");
+  }
   let pricing: ReturnType<typeof quote> | undefined;
   try {
     pricing = quote(
@@ -117,6 +161,14 @@ export function BookingForm({
       car.deposit,
     );
   } catch {}
+  const clash = pricing
+    ? clashWith(bookedTimes, new Date(values.pickup), new Date(values.returnAt))
+    : null;
+  const busyNote = bookedTimes.length ? (
+    <p className="field-hint busy-note">
+      Already booked: {bookedTimes.map(busyPeriod).join("; ")}.
+    </p>
+  ) : null;
   const quoteKey = `${car.id}|${values.pickup}|${values.returnAt}|${appliedCode}|${values.withDriver}|${values.delivery}|${values.extraDriver}|${quoteRevision}`;
   const activeOffer = offer?.key === quoteKey ? offer : null;
   const livePricing = activeOffer ?? pricing;
@@ -212,10 +264,10 @@ export function BookingForm({
         onSubmit={(e) => {
           e.preventDefault();
           const issue = pricing
-            ? bookingWindowIssue(
+            ? (bookingWindowIssue(
                 new Date(values.pickup),
                 new Date(values.returnAt),
-              )
+              ) ?? (clash ? clashMessage(clash) : null))
             : "Choose a pickup time and a later return, up to 90 days apart.";
           if (issue) {
             setError(issue);
@@ -232,24 +284,22 @@ export function BookingForm({
           <h2>Make this drive yours.</h2>
           <p>Choose your dates first. Sign in next to save your reservation.</p>
         </div>
-        <label data-tour="booking-dates">
-          Start date & time
-          <input
-            type="datetime-local"
-            value={values.pickup}
-            onChange={(e) => field("pickup", e.target.value)}
-            required
-          />
-        </label>
-        <label>
-          End date & time
-          <input
-            type="datetime-local"
-            value={values.returnAt}
-            onChange={(e) => field("returnAt", e.target.value)}
-            required
-          />
-        </label>
+        <DateTimeField
+          label="Start date & time"
+          tour="booking-dates"
+          value={values.pickup}
+          onChange={choosePickup}
+          allowed={pickupAllowed}
+        />
+        <DateTimeField
+          label="End date & time"
+          value={values.returnAt}
+          onChange={(v) => field("returnAt", v)}
+          allowed={returnAllowed}
+          disabledText={
+            values.pickup ? undefined : "Choose the start date and time first."
+          }
+        />
         <label data-tour="pickup-point">
           Pick-up point
           <select
@@ -268,7 +318,8 @@ export function BookingForm({
         <p className="field-hint">
           Ghana time (GMT). These pickup points are available for this car.
         </p>
-        {pricing && (
+        {busyNote}
+        {pricing && !clash && (
           <div className="guest-price" data-tour="booking-price">
             <span>{pricing.days} days + refundable deposit</span>
             <strong>{money(pricing.total)}</strong>
@@ -277,7 +328,9 @@ export function BookingForm({
         <button
           className="button"
           data-tour="booking-continue"
-          disabled={car.status !== "AVAILABLE" || !car.pickupPoints.length}
+          disabled={
+            car.status !== "AVAILABLE" || !car.pickupPoints.length || !!clash
+          }
         >
           Continue to sign in <span aria-hidden="true">→</span>
         </button>
@@ -305,7 +358,10 @@ export function BookingForm({
     if (inputs)
       for (const input of inputs) if (!input.reportValidity()) return false;
     const windowIssue = pricing
-      ? bookingWindowIssue(new Date(values.pickup), new Date(values.returnAt))
+      ? (bookingWindowIssue(
+          new Date(values.pickup),
+          new Date(values.returnAt),
+        ) ?? (clash ? clashMessage(clash) : null))
       : "Choose a pickup time and a later return, up to 90 days apart.";
     if (step === 1 && windowIssue) {
       setError(windowIssue);
@@ -468,24 +524,24 @@ export function BookingForm({
           <div className="stack">
             <h3>Where are you headed?</h3>
             <p className="muted">Times are shown in Ghana time (GMT).</p>
-            <label data-tour="booking-dates">
-              Start date & time
-              <input
-                type="datetime-local"
-                value={values.pickup}
-                onChange={(e) => field("pickup", e.target.value)}
-                required
-              />
-            </label>
-            <label>
-              End date & time
-              <input
-                type="datetime-local"
-                value={values.returnAt}
-                onChange={(e) => field("returnAt", e.target.value)}
-                required
-              />
-            </label>
+            <DateTimeField
+              label="Start date & time"
+              tour="booking-dates"
+              value={values.pickup}
+              onChange={choosePickup}
+              allowed={pickupAllowed}
+            />
+            <DateTimeField
+              label="End date & time"
+              value={values.returnAt}
+              onChange={(v) => field("returnAt", v)}
+              allowed={returnAllowed}
+              disabledText={
+                values.pickup
+                  ? undefined
+                  : "Choose the start date and time first."
+              }
+            />
             <label data-tour="pickup-point">
               Pick-up point
               <select

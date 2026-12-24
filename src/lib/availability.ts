@@ -47,3 +47,43 @@ export async function withAvailability<T extends { id: string }>(
       : null,
   }));
 }
+
+// The times a car is taken from now on: bookings that hold it and staff
+// blocks, merged where they touch. Only times are shared, never who booked.
+export async function busyRanges(vehicleId: string, now = new Date()) {
+  const [bookings, blocks] = await Promise.all([
+    db.booking.findMany({
+      where: {
+        vehicleId,
+        AND: [
+          { OR: [{ returnAt: { gt: now } }, { status: "CHECKED_OUT" }] },
+          { OR: [blockingWhere(now), { status: "CHECKED_OUT" }] },
+        ],
+      },
+      select: { pickup: true, returnAt: true, status: true },
+    }),
+    db.vehicleBlock.findMany({
+      where: { vehicleId, end: { gt: now } },
+      select: { start: true, end: true },
+    }),
+  ]);
+  const ranges = [
+    ...bookings.map((b) => ({
+      start: b.pickup,
+      // A car not yet returned stays taken at least until now.
+      end: b.returnAt > now ? b.returnAt : now,
+    })),
+    ...blocks.map((b) => ({ start: b.start, end: b.end })),
+  ].sort((a, b) => a.start.getTime() - b.start.getTime());
+  const merged: { start: Date; end: Date }[] = [];
+  for (const r of ranges) {
+    const last = merged.at(-1);
+    if (last && r.start <= last.end) {
+      if (r.end > last.end) last.end = r.end;
+    } else merged.push({ ...r });
+  }
+  return merged.map((r) => ({
+    start: r.start.toISOString(),
+    end: r.end.toISOString(),
+  }));
+}
