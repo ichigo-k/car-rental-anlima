@@ -22,7 +22,8 @@ export const vehicleInput = z
     category: z.enum(VEHICLE_CATEGORIES),
     seats: z.number().int().min(2).max(15),
     dailyRate: z.number().int().min(100).max(100000000),
-    deposit: z.number().int().min(0).max(100000000),
+    // No longer used for pricing: the deposit is a percentage of the rental.
+    deposit: z.number().int().min(0).max(100000000).default(0),
     // Optional: photos are usually uploaded after the car is created.
     image: vehicleImageInput.default(PHOTO_PLACEHOLDER),
     description: z.string().min(10).max(2000),

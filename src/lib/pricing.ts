@@ -1,5 +1,5 @@
 import { money } from "./catalogue";
-import { durationDiscountPercent, type Fees } from "./fees";
+import { depositPerDay, durationDiscountPercent, type Fees } from "./fees";
 import { agentRate } from "./agents";
 // Customer bookings need notice to prepare the car and check documents, and
 // last at least a day (a shorter rental is still charged as a full day).
@@ -28,12 +28,13 @@ export function bookingWindowIssue(
     return `The shortest rental is ${MIN_RENTAL_HOURS} hours. Choose a later return.`;
   return null;
 }
-// The refundable security deposit is charged per rental day, like the rate.
+// The refundable security deposit is charged for each rental day, like the
+// rate (see depositPerDay).
 export function quote(
   pickup: Date,
   returnAt: Date,
   dailyRate: number,
-  depositPerDay: number,
+  dailyDeposit: number,
 ) {
   if (
     !Number.isFinite(pickup.getTime()) ||
@@ -48,9 +49,9 @@ export function quote(
     days,
     dailyRate,
     rentalAmount: days * dailyRate,
-    depositPerDay,
-    deposit: days * depositPerDay,
-    total: days * (dailyRate + depositPerDay),
+    dailyDeposit,
+    deposit: days * dailyDeposit,
+    total: days * (dailyRate + dailyDeposit),
   };
 }
 export type DriverOption = "SELF_DRIVE" | "BOTH" | "CHAUFFEUR_ONLY";
@@ -68,21 +69,20 @@ export type QuoteItem = { kind: string; label: string; amount: number };
 export class PricingError extends Error {}
 
 // The full price of a rental: the daily rate for the chosen service, less the
-// length-of-rental discount, plus extras and the refundable deposit per day. Every
+// length-of-rental discount, plus extras and the refundable deposit. Every
 // quote, booking and receipt uses this one calculation.
 export function priceRental(
   pickup: Date,
   returnAt: Date,
   car: {
     dailyRate: number;
-    deposit: number;
     driverOption: string;
     withDriverRate: number | null;
   },
   options: RentalOptions,
   fees: Fees,
-  // An agent partner's discount: it lowers the daily rate and the deposit by
-  // the same share, and replaces the length-of-rental discount.
+  // An agent partner's discount: it lowers the daily rate (and so the
+  // deposit) and replaces the length-of-rental discount.
   agentPercent?: number | null,
 ) {
   if (car.driverOption === "CHAUFFEUR_ONLY" && !options.withDriver)
@@ -98,10 +98,8 @@ export function priceRental(
     );
   const publicRate = options.withDriver ? car.withDriverRate! : car.dailyRate;
   const rate = agentPercent ? agentRate(publicRate, agentPercent) : publicRate;
-  const depositPerDay = agentPercent
-    ? agentRate(car.deposit, agentPercent)
-    : car.deposit;
-  const base = quote(pickup, returnAt, rate, depositPerDay);
+  const deposit = depositPerDay(rate, fees);
+  const base = quote(pickup, returnAt, rate, deposit);
   const percent = agentPercent ? 0 : durationDiscountPercent(fees, base.days);
   const durationDiscount = Math.round((base.rentalAmount * percent) / 100);
   const items: QuoteItem[] = [
@@ -137,7 +135,7 @@ export function priceRental(
     (options.extraDriver ? fees.extraDriverFee : 0);
   items.push({
     kind: "DEPOSIT",
-    label: `Refundable security deposit (${base.days} day${base.days === 1 ? "" : "s"} × ${money(depositPerDay)})`,
+    label: `Refundable security deposit (${fees.depositPercent}% of the rental)`,
     amount: base.deposit,
   });
   return {

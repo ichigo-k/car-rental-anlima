@@ -32,6 +32,7 @@ export function FeeSettingsForm({ fees }: { fees: Fees }) {
               discount7Days: int(f.get("discount7Days")),
               discount14Days: int(f.get("discount14Days")),
               discount30Days: int(f.get("discount30Days")),
+              depositPercent: int(f.get("depositPercent")),
               deliveryFee: pesewas(f.get("deliveryFee")),
               extraDriverFee: pesewas(f.get("extraDriverFee")),
               driverOvertimeHourly: pesewas(f.get("driverOvertimeHourly")),
@@ -136,6 +137,20 @@ export function FeeSettingsForm({ fees }: { fees: Fees }) {
             min="0"
             step="0.01"
             defaultValue={ghs(fees.excessKmFee)}
+            required
+          />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Security deposit</legend>
+        <label>
+          Refundable deposit (% of the rental amount)
+          <input
+            name="depositPercent"
+            type="number"
+            min="0"
+            max="100"
+            defaultValue={fees.depositPercent}
             required
           />
         </label>

@@ -18,6 +18,7 @@ export type Fees = {
   discount7Days: number;
   discount14Days: number;
   discount30Days: number;
+  depositPercent: number;
   deliveryFee: number;
   extraDriverFee: number;
   driverOvertimeHourly: number;
@@ -36,6 +37,7 @@ export const DEFAULT_FEES: Fees = {
   discount7Days: 10,
   discount14Days: 15,
   discount30Days: 20,
+  depositPercent: 30,
   deliveryFee: 15000,
   extraDriverFee: 10000,
   driverOvertimeHourly: 5000,
@@ -56,6 +58,7 @@ export const feeInput = z.object({
   discount7Days: percent,
   discount14Days: percent,
   discount30Days: percent,
+  depositPercent: percent,
   deliveryFee: money,
   extraDriverFee: money,
   driverOvertimeHourly: money,
@@ -71,6 +74,13 @@ export async function getFees(db: Reader): Promise<Fees> {
   void updatedBy;
   return fees;
 }
+
+// The refundable security deposit for one rental day: a set percentage of
+// that day's rate, so a booking's deposit is that percentage of its rental.
+export const depositPerDay = (
+  dailyRate: number,
+  fees: Pick<Fees, "depositPercent">,
+) => Math.round((dailyRate * fees.depositPercent) / 100);
 
 // Longer rentals earn a percentage off the rental amount.
 export function durationDiscountPercent(fees: Fees, days: number) {

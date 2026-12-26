@@ -8,6 +8,7 @@ import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { db } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
 import { money } from "@/lib/catalogue";
+import { depositPerDay, getFees } from "@/lib/fees";
 import { statusLabel } from "@/lib/booking-status";
 import { can } from "@/lib/permissions";
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function FleetAdmin({
 }) {
   const current = await requireStaff();
   const q = await searchParams;
+  const fees = await getFees(db);
   const cars = await db.vehicle.findMany({
     orderBy: { name: "asc" },
     include: {
@@ -124,7 +126,10 @@ export default async function FleetAdmin({
                   {money(c.dailyRate)}
                   <small> / day</small>
                 </strong>
-                <span>{money(c.deposit)} refundable deposit per day</span>
+                <span>
+                  Deposit {fees.depositPercent}% of the rental (
+                  {money(depositPerDay(c.dailyRate, fees))} / day)
+                </span>
               </div>
             </div>
             <div className="admin-car-details">

@@ -27,7 +27,7 @@ export async function PATCH(
     const data = z
       .object({
         dailyRate: z.number().int().positive().max(100000000),
-        deposit: z.number().int().nonnegative().max(100000000),
+        deposit: z.number().int().nonnegative().max(100000000).optional(),
         status: z.enum(["AVAILABLE", "MAINTENANCE", "INACTIVE"]),
         pickupPoints: pickupPointsInput.optional(),
         name: z.string().min(3).max(120).optional(),

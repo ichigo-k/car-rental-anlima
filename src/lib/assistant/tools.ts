@@ -9,7 +9,7 @@ import {
   overlaps,
   priceRental,
 } from "../pricing";
-import { getFees } from "../fees";
+import { depositPerDay, getFees } from "../fees";
 
 // Read-only tools over public information. None of them can see customers,
 // bookings or payments.
@@ -98,7 +98,9 @@ async function searchCars(input: z.infer<typeof SearchInput>) {
     take: 20,
   });
   if (!cars.length) return { cars: [], note: "No cars match those filters." };
+  const fees = await getFees(db);
   return {
+    deposit_rule: `The refundable security deposit is ${fees.depositPercent}% of the rental amount.`,
     cars: cars.map((c) => ({
       name: c.name,
       slug: c.slug,
@@ -115,7 +117,14 @@ async function searchCars(input: z.infer<typeof SearchInput>) {
             : "self-drive",
       daily_rate: c.driverOption === "CHAUFFEUR_ONLY" ? null : ghs(c.dailyRate),
       daily_rate_with_driver: c.withDriverRate ? ghs(c.withDriverRate) : null,
-      refundable_deposit_per_day: ghs(c.deposit),
+      refundable_deposit_per_day: ghs(
+        depositPerDay(
+          c.driverOption === "CHAUFFEUR_ONLY" && c.withDriverRate
+            ? c.withDriverRate
+            : c.dailyRate,
+          fees,
+        ),
+      ),
       pickup_points: c.pickupPoints,
       description: c.description,
     })),

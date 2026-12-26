@@ -4,17 +4,17 @@ import { z } from "zod";
 // may let other people drive, staying responsible for the car. Only staff
 // can make a customer an agent; nothing about agents is shown publicly.
 // The agent rate replaces offers, coupons and long-rental discounts, so the
-// rate staff set is the rate the agent pays. The per-day deposit is lowered
-// by the same share.
+// rate staff set is the rate the agent pays. The deposit is the usual
+// percentage of the rental, at the agent rate.
 
 // The agent terms. Changing them means a new
 // version: agents then accept them again before their next booking.
-export const AGENT_TERMS_VERSION = "2026-12-26";
+export const AGENT_TERMS_VERSION = "2026-12-26.2";
 export const AGENT_TERMS = [
   "You rent ANLIMA cars at your private agent rate and may let other people use them.",
   "You are responsible for each car from pickup until it is returned, whoever is driving. This covers damage, loss, theft, traffic and parking fines, tolls, fuel, cleaning, late return and every other charge under the ANLIMA rental terms.",
   "Anyone you let drive must hold a valid driving licence. Checking it is your responsibility.",
-  "A refundable security deposit is charged per rental day on every booking, reduced by your agent discount. Charges can be taken from it, and you pay anything above it.",
+  "A refundable security deposit, a percentage of the rental at your agent rate, is charged on every booking. Charges can be taken from it, and you pay anything above it.",
   "ANLIMA tracks its cars by GPS and may end a rental or recover a car that is misused or taken outside the allowed area.",
   "Your agent rate is confidential. It replaces public offers and coupons, and ANLIMA may change or end it at any time. Bookings already made keep their price.",
 ];

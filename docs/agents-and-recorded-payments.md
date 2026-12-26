@@ -6,7 +6,7 @@ Agent partners rent ANLIMA cars at a private rate and may let other people drive
 
 - **Making someone an agent:** the person first creates a normal customer account. In **Admin › Customers**, open them, enter the discount on daily rates (1–90%) and click **Make agent partner**. Only administrators and managers can do this. Use **Type: Agent partners** to list them.
 - **Agent terms:** the agent sees the agent terms on their dashboard (My bookings) and must accept them before they can get a price or book. The terms in `src/lib/agents.ts` are a draft for ANLIMA to review. Changing them means raising `AGENT_TERMS_VERSION`, and every agent then accepts again.
-- **Price:** the agent rate applies to every car and replaces offers, coupons and long-rental discounts. The security deposit is charged per rental day and lowered by the same percentage as the rate. The agent's own licence and Ghana Card are enough for self-drive.
+- **Price:** the agent rate applies to every car and replaces offers, coupons and long-rental discounts. The security deposit is the usual percentage of the rental (Fees & settings), worked out at the agent rate. The agent's own licence and Ghana Card are enough for self-drive.
 - Bookings show **Agent partner · N% off** in Admin › Bookings. Removing agent status leaves bookings already made at their price.
 
 ## Recording a booking for a customer

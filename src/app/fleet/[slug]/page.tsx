@@ -13,6 +13,7 @@ import { busyLabel } from "@/components/vehicle-card";
 import { busyRanges, withAvailability } from "@/lib/availability";
 import { vehiclePhotoUrl } from "@/lib/vehicle-photos";
 import { money } from "@/lib/catalogue";
+import { getFees } from "@/lib/fees";
 import { documentSummary, documentsReady } from "@/lib/documents";
 import { privatePage, publicPage } from "@/lib/seo";
 import { Users, SteeringWheel, GasPump, ArrowLeft } from "@/components/icons";
@@ -143,7 +144,7 @@ export default async function Detail({
                 id: car.id,
                 slug: car.slug,
                 dailyRate: car.dailyRate,
-                deposit: car.deposit,
+                depositPercent: (await getFees(db)).depositPercent,
                 pickupPoints: car.pickupPoints,
                 status: car.status,
                 driverOption: car.driverOption,

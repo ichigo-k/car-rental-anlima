@@ -39,7 +39,6 @@ export function VehicleCreate() {
                     category: f.get("category"),
                     seats: Number(f.get("seats")),
                     dailyRate: Math.round(Number(f.get("rate")) * 100),
-                    deposit: Math.round(Number(f.get("deposit")) * 100),
                     ...readPricingFields(f),
                     image: String(f.get("image") ?? "").trim() || undefined,
                     description: f.get("description"),
@@ -107,10 +106,6 @@ export function VehicleCreate() {
             <label>
               Daily rate (GHS)
               <input name="rate" type="number" min="1" step=".01" required />
-            </label>
-            <label>
-              Deposit per day (GHS)
-              <input name="deposit" type="number" min="0" step=".01" required />
             </label>
             <VehiclePricingFields />
             <label>

@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/marketing-sections";
 import { Header, Footer } from "@/components/header";
 import { FleetBrowser } from "@/components/fleet-browser";
 import { withAvailability } from "@/lib/availability";
+import { depositPerDay, getFees } from "@/lib/fees";
 import { Testimonials } from "@/components/testimonials";
 import { publicReviews } from "@/lib/reviews";
 import { VehicleCard } from "@/components/vehicle-card";
@@ -27,19 +28,43 @@ export default async function Fleet({
   // Searches made before results had their own page.
   if (q.pickup || q.returnAt)
     redirect(`/search?${new URLSearchParams(q as Record<string, string>)}`);
-  const cars = await withAvailability(
-    await db.vehicle.findMany({
-      where: { status: "AVAILABLE" },
-      orderBy: { dailyRate: "asc" },
-    }),
+  const fees = await getFees(db);
+  // Cards show the deposit for one day of the price they show.
+  const withDeposit = <
+    T extends {
+      dailyRate: number;
+      driverOption: string;
+      withDriverRate: number | null;
+    },
+  >(
+    list: T[],
+  ) =>
+    list.map((c) => ({
+      ...c,
+      deposit: depositPerDay(
+        c.driverOption === "CHAUFFEUR_ONLY" && c.withDriverRate
+          ? c.withDriverRate
+          : c.dailyRate,
+        fees,
+      ),
+    }));
+  const cars = withDeposit(
+    await withAvailability(
+      await db.vehicle.findMany({
+        where: { status: "AVAILABLE" },
+        orderBy: { dailyRate: "asc" },
+      }),
+    ),
   );
   const reviews = await publicReviews(db);
-  const featured = await withAvailability(
-    await db.vehicle.findMany({
-      where: { status: "AVAILABLE" },
-      orderBy: { createdAt: "asc" },
-      take: 4,
-    }),
+  const featured = withDeposit(
+    await withAvailability(
+      await db.vehicle.findMany({
+        where: { status: "AVAILABLE" },
+        orderBy: { createdAt: "asc" },
+        take: 4,
+      }),
+    ),
   );
   return (
     <>

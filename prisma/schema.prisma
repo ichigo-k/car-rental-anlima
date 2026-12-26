@@ -363,6 +363,8 @@ model FeeSettings {
   discount7Days           Int      @default(10)
   discount14Days          Int      @default(15)
   discount30Days          Int      @default(20)
+  // The refundable security deposit, as a percentage of the rental amount.
+  depositPercent          Int      @default(30)
   deliveryFee             Int      @default(15000)
   extraDriverFee          Int      @default(10000)
   driverOvertimeHourly    Int      @default(5000)

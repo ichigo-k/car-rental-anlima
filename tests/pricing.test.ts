@@ -14,7 +14,7 @@ test("rounds partial rental days up and charges the deposit per day", () =>
       days: 2,
       dailyRate: 75000,
       rentalAmount: 150000,
-      depositPerDay: 15000,
+      dailyDeposit: 15000,
       deposit: 30000,
       total: 180000,
     },
@@ -70,7 +70,8 @@ test("prices driver service and extras, and the total equals its lines", () => {
     { withDriver: false, delivery: false, extraDriver: true },
     DEFAULT_FEES,
   );
-  assert.equal(selfDrive.total, 90000 + 10000 + 400000);
+  // 30% deposit of the GH₵900 rental.
+  assert.equal(selfDrive.total, 90000 + 10000 + 27000);
 });
 test("enforces each car's driver option", () => {
   assert.throws(() =>
@@ -128,18 +129,36 @@ test("bookings need 2 hours' notice and last at least 24 hours", async () => {
   );
   assert.ok(bookingWindowIssue(at("invalid"), at("2026-11-22T10:00:00Z"), now));
 });
-test("the security deposit is charged per rental day and listed on the quote", () => {
+test("the security deposit is 30% of the rental, also for agents and drivers", () => {
   const car = {
-    dailyRate: 80000,
-    deposit: 16000,
-    driverOption: "SELF_DRIVE",
-    withDriverRate: null,
+    dailyRate: 60000,
+    driverOption: "BOTH",
+    withDriverRate: 80000,
   };
-  const noDiscount = { ...DEFAULT_FEES, discount3Days: 0 };
-  const p = priceRental(...days(4), car, NO_OPTIONS, noDiscount);
-  assert.equal(p.deposit, 4 * 16000);
-  assert.equal(p.total, 4 * 80000 + 4 * 16000);
-  const line = p.items.find((i) => i.kind === "DEPOSIT")!;
-  assert.equal(line.amount, 64000);
-  assert.match(line.label, /4 days × GH₵160/);
+  const fees = { ...DEFAULT_FEES, discount3Days: 0 };
+  // Akueson Jeffrey's Silver Civic: 2 days at GH₵600.
+  const two = priceRental(...days(2), car, NO_OPTIONS, fees);
+  assert.equal(two.deposit, 36000);
+  assert.equal(two.total, 120000 + 36000);
+  const line = two.items.find((i) => i.kind === "DEPOSIT")!;
+  assert.equal(line.amount, 36000);
+  assert.match(line.label, /30% of the rental/);
+  const driven = priceRental(
+    ...days(3),
+    car,
+    { withDriver: true, delivery: false, extraDriver: false },
+    fees,
+  );
+  assert.equal(driven.deposit, Math.round(3 * 80000 * 0.3));
+  const agent = priceRental(...days(4), car, NO_OPTIONS, fees, 50);
+  assert.equal(agent.deposit, Math.round(4 * 30000 * 0.3));
+  const changed = priceRental(...days(2), car, NO_OPTIONS, {
+    ...fees,
+    depositPercent: 20,
+  });
+  assert.equal(
+    changed.deposit,
+    24000,
+    "the percentage comes from Fees & settings",
+  );
 });

@@ -32,7 +32,7 @@ export default async function Policies() {
           ],
           [
             "Rates and charges",
-            `A daily rate covers up to 24 hours from the agreed pickup time. Fuel is not included: return the car at the agreed fuel level. A refundable security deposit, charged per rental day, is required before handover.${fees.discount3Days > 0 ? " Rentals of 3 days or more are discounted automatically." : ""} Mileage allowances and travel areas are stated in your quote; travel outside Accra, commercial site work and poor-road use need prior approval and may be priced separately. Rates may rise during peak periods, major events and holidays. Premium vehicles need stricter verification and a higher deposit. All rates depend on availability and the final signed rental agreement.`,
+            `A daily rate covers up to 24 hours from the agreed pickup time. Fuel is not included: return the car at the agreed fuel level. A refundable security deposit of ${fees.depositPercent}% of the rental is required before handover.${fees.discount3Days > 0 ? " Rentals of 3 days or more are discounted automatically." : ""} Mileage allowances and travel areas are stated in your quote; travel outside Accra, commercial site work and poor-road use need prior approval and may be priced separately. Rates may rise during peak periods, major events and holidays. Premium vehicles need stricter verification and a higher deposit. All rates depend on availability and the final signed rental agreement.`,
           ],
           [
             "Booking and payment",

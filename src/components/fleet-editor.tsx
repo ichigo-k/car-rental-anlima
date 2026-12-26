@@ -67,7 +67,6 @@ export function FleetEditor({
               description: f.get("description"),
               status: f.get("status"),
               dailyRate: Math.round(Number(f.get("rate")) * 100),
-              deposit: Math.round(Number(f.get("deposit")) * 100),
               ...readPricingFields(f),
               pickupPoints: String(f.get("pickupPoints"))
                 .split(/\r?\n/)
@@ -128,17 +127,6 @@ export function FleetEditor({
             step=".01"
             required
             defaultValue={car.dailyRate / 100}
-          />
-        </label>
-        <label>
-          Refundable deposit per day (GHS)
-          <input
-            name="deposit"
-            type="number"
-            min="0"
-            step=".01"
-            required
-            defaultValue={car.deposit / 100}
           />
         </label>
         <VehiclePricingFields car={car} />

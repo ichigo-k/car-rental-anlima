@@ -17,6 +17,7 @@ import {
   quote,
   type QuoteItem,
 } from "@/lib/pricing";
+import { depositPerDay } from "@/lib/fees";
 import {
   ghanaCardInput,
   licenceValidThrough,
@@ -28,7 +29,8 @@ type BookingCar = {
   id: string;
   slug: string;
   dailyRate: number;
-  deposit: number;
+  // The refundable deposit, as a percentage of the rental (Fees & settings).
+  depositPercent: number;
   pickupPoints: string[];
   status: string;
   driverOption: string;
@@ -158,7 +160,7 @@ export function BookingForm({
       new Date(values.pickup),
       new Date(values.returnAt),
       rate,
-      car.deposit,
+      depositPerDay(rate, car),
     );
   } catch {}
   const clash = pricing
@@ -182,7 +184,7 @@ export function BookingForm({
         new Date(values.pickup),
         new Date(values.returnAt),
         car.dailyRate,
-        car.deposit,
+        0,
       );
       pickup = new Date(values.pickup).toISOString();
       returnAt = new Date(values.returnAt).toISOString();
@@ -219,7 +221,7 @@ export function BookingForm({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [quoteKey, !!user, car.dailyRate, car.deposit]);
+  }, [quoteKey, !!user, car.dailyRate]);
   function applyCoupon() {
     const code = couponDraft.trim().toUpperCase();
     if (code && !/^[A-Z0-9-]{3,40}$/.test(code)) {
