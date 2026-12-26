@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { COMPANY } from "@/lib/company";
 import Link from "next/link";
 import { AccountLinks } from "./favourites";
 import { StartTourButton } from "./booking-tour";
@@ -84,6 +85,24 @@ export function Footer() {
             Your journey starts here. Find the right car for your needs and
             enjoy a convenient car rental experience with ANLIMA.
           </p>
+          <ul className="footer-contact">
+            <li>
+              <a href={COMPANY.phoneLink}>{COMPANY.phone}</a>
+            </li>
+            <li>
+              <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            </li>
+            <li>
+              <a
+                href={COMPANY.mapLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {COMPANY.location}
+              </a>
+            </li>
+            <li>{COMPANY.hoursLong}</li>
+          </ul>
         </div>
         <div>
           <h3>QUICK LINKS</h3>
@@ -101,7 +120,6 @@ export function Footer() {
           <Link href="/favourites">Saved cars</Link>
           <Link href="/bookings">My bookings</Link>
           <Link href="/policies">Rental guide</Link>
-          <span>Accra, Ghana</span>
         </div>
         <div>
           <h3>Legal</h3>

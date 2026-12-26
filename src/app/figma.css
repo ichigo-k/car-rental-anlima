@@ -1350,3 +1350,22 @@ h3 {
 .testimonial-stars > span {
   color: rgba(255, 255, 255, 0.45);
 }
+/* Phone, email, location and hours under the footer logo. */
+.footer-contact {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.footer-contact li,
+.footer-contact a {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.footer-contact a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

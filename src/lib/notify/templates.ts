@@ -1,4 +1,5 @@
 import { money } from "../catalogue";
+import { COMPANY } from "../company";
 
 export type BookingForMessage = {
   reference: string;
@@ -45,7 +46,8 @@ export function message(
 ): Message | null {
   const name = b.customerName?.split(" ")[0] || "there";
   const trip = `${b.vehicle.name}, ${when(b.pickup)} to ${when(b.returnAt)}, pickup at ${b.location}`;
-  const manage = `Manage your booking: ${site()}/bookings`;
+  const manage = `Manage your booking: ${site()}/bookings
+Questions? Call ${COMPANY.phone} or email ${COMPANY.email}, ${COMPANY.hours}.`;
   if (audience === "operations") {
     const ops: Partial<Record<Template, [string, string]>> = {
       BOOKING_CONFIRMED: ["New confirmed booking", "Payment verified."],

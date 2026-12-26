@@ -4,6 +4,7 @@ import { Footer } from "@/components/header";
 import { MarketingHero, MarketingCta } from "@/components/anlima-pages";
 import { ContactForm } from "@/components/contact-form";
 import { publicPage } from "@/lib/seo";
+import { COMPANY } from "@/lib/company";
 export const metadata: Metadata = publicPage(
   "Contact Us",
   "Contact ANLIMA Car Rental about a booking, a car or a longer rental in Accra.",
@@ -31,27 +32,31 @@ export default function ContactPage() {
                     "contact-Frame186.svg",
                     "Call Us",
                     "Speak with our team about bookings and general enquiries.",
-                    "[Your official phone number]",
+                    COMPANY.phone,
+                    COMPANY.phoneLink,
                   ],
                   [
                     "contact-Frame187.svg",
                     "Email Us",
                     "Send us your questions and we’ll get back to you.",
-                    "[Your official email address]",
+                    COMPANY.email,
+                    `mailto:${COMPANY.email}`,
                   ],
                   [
                     "Group180.svg",
                     "Our Location",
                     "Visit us for enquiries and assistance.",
-                    "[Your official business address]",
+                    COMPANY.location,
+                    COMPANY.mapLink,
                   ],
                   [
                     "Group181.svg",
                     "Business Hours",
-                    "We’re available during our regular business hours.",
-                    "[Your confirmed operating days and hours]",
+                    "We’re here whenever you need us, day or night.",
+                    COMPANY.hoursLong,
+                    "",
                   ],
-                ].map(([icon, title, copy, value]) => (
+                ].map(([icon, title, copy, value, href]) => (
                   <div key={title}>
                     <span className="contact-detail-icon">
                       <img src={`/images/figma/${icon}`} alt="" />
@@ -60,7 +65,23 @@ export default function ContactPage() {
                       <dt>{title}</dt>
                       <dd>
                         {copy}
-                        <strong>{value}</strong>
+                        <strong>
+                          {href ? (
+                            <a
+                              href={href}
+                              {...(href.startsWith("https:")
+                                ? {
+                                    target: "_blank",
+                                    rel: "noopener noreferrer",
+                                  }
+                                : {})}
+                            >
+                              {value}
+                            </a>
+                          ) : (
+                            value
+                          )}
+                        </strong>
                       </dd>
                     </div>
                   </div>
