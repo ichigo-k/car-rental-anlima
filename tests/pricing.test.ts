@@ -2,20 +2,21 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { NO_OPTIONS, priceRental, quote } from "../src/lib/pricing";
 import { DEFAULT_FEES } from "../src/lib/fees";
-test("rounds partial rental days up and keeps refundable deposit separate", () =>
+test("rounds partial rental days up and charges the deposit per day", () =>
   assert.deepEqual(
     quote(
       new Date("2026-11-01T10:00:00Z"),
       new Date("2026-11-02T11:00:00Z"),
       75000,
-      150000,
+      15000,
     ),
     {
       days: 2,
       dailyRate: 75000,
       rentalAmount: 150000,
-      deposit: 150000,
-      total: 300000,
+      depositPerDay: 15000,
+      deposit: 30000,
+      total: 180000,
     },
   ));
 test("rejects reversed and invalid dates", () => {
@@ -126,4 +127,19 @@ test("bookings need 2 hours' notice and last at least 24 hours", async () => {
     null,
   );
   assert.ok(bookingWindowIssue(at("invalid"), at("2026-11-22T10:00:00Z"), now));
+});
+test("the security deposit is charged per rental day and listed on the quote", () => {
+  const car = {
+    dailyRate: 80000,
+    deposit: 16000,
+    driverOption: "SELF_DRIVE",
+    withDriverRate: null,
+  };
+  const noDiscount = { ...DEFAULT_FEES, discount3Days: 0 };
+  const p = priceRental(...days(4), car, NO_OPTIONS, noDiscount);
+  assert.equal(p.deposit, 4 * 16000);
+  assert.equal(p.total, 4 * 80000 + 4 * 16000);
+  const line = p.items.find((i) => i.kind === "DEPOSIT")!;
+  assert.equal(line.amount, 64000);
+  assert.match(line.label, /4 days × GH₵160/);
 });

@@ -148,8 +148,8 @@ export function BookingChangeForm({
           </p>
           {preview.carDeposit > preview.depositHeld && (
             <p className="muted">
-              This car normally needs a {money(preview.carDeposit)} deposit;{" "}
-              {money(preview.depositHeld)} is held for this booking.
+              These dates and car normally need a {money(preview.carDeposit)}{" "}
+              deposit; {money(preview.depositHeld)} is held for this booking.
             </p>
           )}
           {preview.difference > 0 && (

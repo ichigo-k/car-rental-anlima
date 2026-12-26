@@ -81,7 +81,7 @@ export function VehicleCard({
           )}
           {detailed && car.deposit !== undefined && (
             <p className="vehicle-deposit">
-              Security Deposit: {money(car.deposit)}
+              Security Deposit: {money(car.deposit)} / day
             </p>
           )}
           <div className="vehicle-specs">

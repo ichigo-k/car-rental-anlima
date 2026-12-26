@@ -131,7 +131,7 @@ export function FleetEditor({
           />
         </label>
         <label>
-          Refundable deposit (GHS)
+          Refundable deposit per day (GHS)
           <input
             name="deposit"
             type="number"

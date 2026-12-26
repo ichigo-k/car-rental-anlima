@@ -109,7 +109,7 @@ export function VehicleCreate() {
               <input name="rate" type="number" min="1" step=".01" required />
             </label>
             <label>
-              Deposit (GHS)
+              Deposit per day (GHS)
               <input name="deposit" type="number" min="0" step=".01" required />
             </label>
             <VehiclePricingFields />

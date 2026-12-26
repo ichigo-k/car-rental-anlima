@@ -28,11 +28,12 @@ export function bookingWindowIssue(
     return `The shortest rental is ${MIN_RENTAL_HOURS} hours. Choose a later return.`;
   return null;
 }
+// The refundable security deposit is charged per rental day, like the rate.
 export function quote(
   pickup: Date,
   returnAt: Date,
   dailyRate: number,
-  deposit: number,
+  depositPerDay: number,
 ) {
   if (
     !Number.isFinite(pickup.getTime()) ||
@@ -47,8 +48,9 @@ export function quote(
     days,
     dailyRate,
     rentalAmount: days * dailyRate,
-    deposit,
-    total: days * dailyRate + deposit,
+    depositPerDay,
+    deposit: days * depositPerDay,
+    total: days * (dailyRate + depositPerDay),
   };
 }
 export type DriverOption = "SELF_DRIVE" | "BOTH" | "CHAUFFEUR_ONLY";
@@ -66,7 +68,7 @@ export type QuoteItem = { kind: string; label: string; amount: number };
 export class PricingError extends Error {}
 
 // The full price of a rental: the daily rate for the chosen service, less the
-// length-of-rental discount, plus extras and the refundable deposit. Every
+// length-of-rental discount, plus extras and the refundable deposit per day. Every
 // quote, booking and receipt uses this one calculation.
 export function priceRental(
   pickup: Date,
@@ -79,8 +81,8 @@ export function priceRental(
   },
   options: RentalOptions,
   fees: Fees,
-  // An agent partner's discount: it lowers the daily rate and replaces the
-  // length-of-rental discount.
+  // An agent partner's discount: it lowers the daily rate and the deposit by
+  // the same share, and replaces the length-of-rental discount.
   agentPercent?: number | null,
 ) {
   if (car.driverOption === "CHAUFFEUR_ONLY" && !options.withDriver)
@@ -96,7 +98,10 @@ export function priceRental(
     );
   const publicRate = options.withDriver ? car.withDriverRate! : car.dailyRate;
   const rate = agentPercent ? agentRate(publicRate, agentPercent) : publicRate;
-  const base = quote(pickup, returnAt, rate, car.deposit);
+  const depositPerDay = agentPercent
+    ? agentRate(car.deposit, agentPercent)
+    : car.deposit;
+  const base = quote(pickup, returnAt, rate, depositPerDay);
   const percent = agentPercent ? 0 : durationDiscountPercent(fees, base.days);
   const durationDiscount = Math.round((base.rentalAmount * percent) / 100);
   const items: QuoteItem[] = [
@@ -132,8 +137,8 @@ export function priceRental(
     (options.extraDriver ? fees.extraDriverFee : 0);
   items.push({
     kind: "DEPOSIT",
-    label: "Refundable security deposit",
-    amount: car.deposit,
+    label: `Refundable security deposit (${base.days} day${base.days === 1 ? "" : "s"} × ${money(depositPerDay)})`,
+    amount: base.deposit,
   });
   return {
     ...base,
@@ -142,7 +147,7 @@ export function priceRental(
     durationDiscount,
     extrasAmount,
     items,
-    total: base.rentalAmount - durationDiscount + extrasAmount + car.deposit,
+    total: base.rentalAmount - durationDiscount + extrasAmount + base.deposit,
   };
 }
 // The first taken period that a chosen pickup and return would overlap.

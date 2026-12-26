@@ -135,7 +135,7 @@ export async function changeBooking(
     dailyRate: pricing.dailyRate,
     difference,
     depositHeld: b.deposit,
-    carDeposit: car.deposit,
+    carDeposit: pricing.deposit,
   };
   if (input.preview) return summary;
   if (conflict) throw new ChangeError(conflict);

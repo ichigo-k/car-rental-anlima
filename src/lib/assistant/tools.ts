@@ -115,7 +115,7 @@ async function searchCars(input: z.infer<typeof SearchInput>) {
             : "self-drive",
       daily_rate: c.driverOption === "CHAUFFEUR_ONLY" ? null : ghs(c.dailyRate),
       daily_rate_with_driver: c.withDriverRate ? ghs(c.withDriverRate) : null,
-      refundable_deposit: ghs(c.deposit),
+      refundable_deposit_per_day: ghs(c.deposit),
       pickup_points: c.pickupPoints,
       description: c.description,
     })),

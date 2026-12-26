@@ -124,7 +124,7 @@ export default async function FleetAdmin({
                   {money(c.dailyRate)}
                   <small> / day</small>
                 </strong>
-                <span>{money(c.deposit)} refundable deposit</span>
+                <span>{money(c.deposit)} refundable deposit per day</span>
               </div>
             </div>
             <div className="admin-car-details">

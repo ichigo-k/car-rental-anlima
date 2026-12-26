@@ -60,8 +60,12 @@ test("the agent rate lowers the daily rate and replaces the long-rental discount
   assert.equal(agent.dailyRate, agentRate(80000, 25));
   assert.equal(agent.dailyRate, 60000);
   assert.equal(agent.durationDiscount, 0);
-  assert.equal(agent.deposit, 150000, "agents pay the normal deposit");
-  assert.equal(agent.total, 7 * 60000 + 150000);
+  assert.equal(
+    agent.deposit,
+    7 * 112500,
+    "the per-day deposit drops by the agent share",
+  );
+  assert.equal(agent.total, 7 * 60000 + 7 * 112500);
   assert.ok(agent.total < publicPrice.total);
   assert.match(agent.items[0].label, /agent rate/);
 });
