@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { RENTAL_TERMS_VERSION } from "@/lib/terms";
 import { randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { session } from "@/lib/auth";
@@ -216,8 +217,8 @@ export async function POST(req: Request) {
             },
             agentPercent,
             termsVersion: agentPercent
-              ? `2026-10-draft+agent-${AGENT_TERMS_VERSION}`
-              : "2026-10-draft",
+              ? `${RENTAL_TERMS_VERSION}+agent-${AGENT_TERMS_VERSION}`
+              : RENTAL_TERMS_VERSION,
             termsAcceptedAt: new Date(),
             holdExpiresAt: new Date(
               Date.now() + RESERVATION_HOLD_MINUTES * 60000,
@@ -229,7 +230,7 @@ export async function POST(req: Request) {
             actorId: current.user.id,
             action: "BOOKING_CREATED",
             entityId: created.id,
-            detail: "15 minute payment hold; draft terms accepted",
+            detail: `15 minute payment hold; rental terms ${RENTAL_TERMS_VERSION} accepted`,
           },
         });
         return created;

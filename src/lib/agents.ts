@@ -7,9 +7,9 @@ import { z } from "zod";
 // rate staff set is the rate the agent pays. The per-day deposit is lowered
 // by the same share.
 
-// Draft wording for ANLIMA to review. Changing the terms means a new
+// The agent terms. Changing them means a new
 // version: agents then accept them again before their next booking.
-export const AGENT_TERMS_VERSION = "2026-12-draft-2";
+export const AGENT_TERMS_VERSION = "2026-12-26";
 export const AGENT_TERMS = [
   "You rent ANLIMA cars at your private agent rate and may let other people use them.",
   "You are responsible for each car from pickup until it is returned, whoever is driving. This covers damage, loss, theft, traffic and parking fines, tolls, fuel, cleaning, late return and every other charge under the ANLIMA rental terms.",

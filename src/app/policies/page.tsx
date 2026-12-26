@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { publicPage } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { getFees } from "@/lib/fees";
+import { RENTAL_TERMS_UPDATED } from "@/lib/terms";
 export const metadata: Metadata = publicPage(
   "Rental Guide and Policies",
   "ANLIMA's rental terms: licences, deposits, fuel, mileage, late returns, cancellations, privacy and vehicle tracking.",
@@ -23,10 +24,7 @@ export default async function Policies() {
           <br />
           Confident journeys.
         </h1>
-        <p className="notice">
-          Draft policies · version 2026-10-draft. These development terms need
-          ANLIMA approval before live rentals.
-        </p>
+        <p className="muted">Last updated {RENTAL_TERMS_UPDATED}.</p>
         {[
           [
             "Before you drive",
@@ -34,7 +32,7 @@ export default async function Policies() {
           ],
           [
             "Rates and charges",
-            "A daily rate covers up to 24 hours from the agreed pickup time. Fuel is not included: return the car at the agreed fuel level. A refundable security deposit, charged per rental day, is required before handover. Rentals of 3 days or more are discounted automatically. Mileage allowances and travel areas are stated in your quote; travel outside Accra, commercial site work and poor-road use need prior approval and may be priced separately. Rates may rise during peak periods, major events and holidays. Premium vehicles such as the Mercedes-Benz and Toyota Tundra need stricter verification and a higher deposit. All rates depend on availability and the final signed rental agreement.",
+            `A daily rate covers up to 24 hours from the agreed pickup time. Fuel is not included: return the car at the agreed fuel level. A refundable security deposit, charged per rental day, is required before handover.${fees.discount3Days > 0 ? " Rentals of 3 days or more are discounted automatically." : ""} Mileage allowances and travel areas are stated in your quote; travel outside Accra, commercial site work and poor-road use need prior approval and may be priced separately. Rates may rise during peak periods, major events and holidays. Premium vehicles need stricter verification and a higher deposit. All rates depend on availability and the final signed rental agreement.`,
           ],
           [
             "Booking and payment",
