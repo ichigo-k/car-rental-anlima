@@ -1,4 +1,4 @@
-import { withAvailability } from "@/lib/availability";
+import { freeFirst, withAvailability } from "@/lib/availability";
 import Image from "next/image";
 import { Poppins } from "next/font/google";
 import Link from "next/link";
@@ -30,13 +30,16 @@ const heroFont = Poppins({
 });
 export default async function Home() {
   const reviews = await publicReviews(db);
-  const fleet = await withAvailability(
-    await db.vehicle.findMany({
-      where: { status: "AVAILABLE" },
-      orderBy: { dailyRate: "asc" },
-      take: 4,
-    }),
-  );
+  // Four cars, free ones first, so a free car is never hidden behind
+  // booked ones.
+  const fleet = freeFirst(
+    await withAvailability(
+      await db.vehicle.findMany({
+        where: { status: "AVAILABLE" },
+        orderBy: { dailyRate: "asc" },
+      }),
+    ),
+  ).slice(0, 4);
   return (
     <>
       <main className="figma-home">

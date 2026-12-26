@@ -48,6 +48,16 @@ export async function withAvailability<T extends { id: string }>(
   }));
 }
 
+// Free cars first, then the ones coming back soonest; otherwise the order
+// given is kept. A car out past its return time goes last.
+export function freeFirst<T extends { busy: { until: string | null } | null }>(
+  cars: T[],
+) {
+  const rank = (c: T) =>
+    !c.busy ? 0 : c.busy.until ? Date.parse(c.busy.until) : Infinity;
+  return [...cars].sort((a, b) => rank(a) - rank(b));
+}
+
 // The times a car is taken from now on: bookings that hold it and staff
 // blocks, merged where they touch. Only times are shared, never who booked.
 export async function busyRanges(vehicleId: string, now = new Date()) {

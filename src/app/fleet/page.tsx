@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { SectionHeading } from "@/components/marketing-sections";
 import { Header, Footer } from "@/components/header";
 import { FleetBrowser } from "@/components/fleet-browser";
-import { withAvailability } from "@/lib/availability";
+import { freeFirst, withAvailability } from "@/lib/availability";
 import { depositPerDay, getFees } from "@/lib/fees";
 import { Testimonials } from "@/components/testimonials";
 import { publicReviews } from "@/lib/reviews";
@@ -49,22 +49,25 @@ export default async function Fleet({
       ),
     }));
   const cars = withDeposit(
-    await withAvailability(
-      await db.vehicle.findMany({
-        where: { status: "AVAILABLE" },
-        orderBy: { dailyRate: "asc" },
-      }),
+    freeFirst(
+      await withAvailability(
+        await db.vehicle.findMany({
+          where: { status: "AVAILABLE" },
+          orderBy: { dailyRate: "asc" },
+        }),
+      ),
     ),
   );
   const reviews = await publicReviews(db);
   const featured = withDeposit(
-    await withAvailability(
-      await db.vehicle.findMany({
-        where: { status: "AVAILABLE" },
-        orderBy: { createdAt: "asc" },
-        take: 4,
-      }),
-    ),
+    freeFirst(
+      await withAvailability(
+        await db.vehicle.findMany({
+          where: { status: "AVAILABLE" },
+          orderBy: { createdAt: "asc" },
+        }),
+      ),
+    ).slice(0, 4),
   );
   return (
     <>
