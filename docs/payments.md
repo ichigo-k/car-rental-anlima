@@ -1,6 +1,25 @@
 # Payment setup
 
-ANLIMA uses hosted checkout with Paystack and Flutterwave v3. Card data and Mobile Money authorisation stay with the chosen provider; this app never collects card numbers, CVVs or wallet PINs.
+Customers pay through **Hubtel Online Checkout** only, for now (Mobile Money and card on Hubtel's page). Paystack and Flutterwave v3 are still in the code so earlier payments through them can be checked and refunded, but they are not offered at checkout (`OFFERED_PROVIDERS` in `src/lib/payment-config.ts`). Card data and Mobile Money authorisation stay with the provider; this app never collects card numbers, CVVs or wallet PINs.
+
+## Hubtel
+
+1. In the Hubtel merchant dashboard, get the **API ID**, **API key** and the **merchant account (POS sales) number**, and put them in `.env`:
+
+   ```dotenv
+   HUBTEL_CLIENT_ID=your-api-id
+   HUBTEL_CLIENT_SECRET=your-api-key
+   HUBTEL_MERCHANT_ACCOUNT=your-merchant-account-number
+   ```
+
+2. Ask Hubtel to **allow the server's IP address** for the transaction status service (`api-txnstatus.hubtel.com`). Every payment is confirmed through it; without the allow-listing, customers pay but bookings stay "awaiting payment" until staff check.
+3. Restart the app (`bash deploy/update.sh`).
+
+How it works:
+
+- Checkout: `POST https://payproxyapi.hubtel.com/items/initiate` (Basic auth with API ID and key) with the amount in cedis, a client reference of at most 32 characters (`AN-…-xxxxxxxx`), and three links the app sets itself: the callback `https://YOUR_DOMAIN/api/webhooks/hubtel`, the return `…/api/payments/hubtel/return?reference=…` and the cancellation link. The customer is sent to the `checkoutUrl` Hubtel returns (only `*.hubtel.com` https links are accepted).
+- Confirmation: `GET https://api-txnstatus.hubtel.com/transactions/{merchant account}/status?clientReference=…`. Only `status: "Paid"` with the same reference, GHS and the exact amount confirms the booking. Hubtel's callback is not signed, so it is used only as a prompt to ask the status service; the return link and the customer's "check payment status" button ask too.
+- Refunds: Hubtel's checkout has no refund API. Staff refund the customer in the Hubtel dashboard, then record the refund on the admin Payments page (it is recorded as done and the customer is told).
 
 ## Environment
 

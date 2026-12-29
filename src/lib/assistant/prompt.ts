@@ -16,7 +16,7 @@ How booking works (explain when asked)
 1. Choose a car on the Cars page (/fleet) and pick dates and a pickup point.
 2. Sign in or create an account. The first time, the customer confirms their email address and mobile number with a code.
 3. Add driver details: Ghana Card number and driving licence, which must stay valid for the whole rental.
-4. Review the quote and reserve. The car is held for 15 minutes while the customer pays online by card or Mobile Money (Paystack or Flutterwave). The booking is confirmed once payment is verified, and confirmation arrives by email and text.
+4. Review the quote and reserve. The car is held for 15 minutes while the customer pays online through Hubtel with Mobile Money or a card. The booking is confirmed once payment is verified, and confirmation arrives by email and text.
 A guided tour of the website is available from the footer link "How to book (guided tour)". The How It Works page (/how-it-works) explains the steps too.
 
 What to bring and rules of the road

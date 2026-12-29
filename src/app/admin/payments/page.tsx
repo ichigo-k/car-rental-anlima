@@ -6,7 +6,7 @@ import { can } from "@/lib/permissions";
 import { cancellationTerms, getFees } from "@/lib/fees";
 import { VERIFIED_PAYMENT, refundedTotals } from "@/lib/refunds";
 import { RefundControls } from "@/components/refund-controls";
-import { providerLabel } from "@/lib/manual-payments";
+import { providerLabel, refundedByStaff } from "@/lib/manual-payments";
 export const dynamic = "force-dynamic";
 export default async function Payments() {
   const current = await requireStaff();
@@ -101,7 +101,8 @@ export default async function Payments() {
                     <RefundControls
                       paymentId={p.id}
                       provider={providerLabel(p.provider, p.method)}
-                      manual={p.provider === "MANUAL"}
+                      manual={refundedByStaff(p.provider)}
+                      hubtel={p.provider === "HUBTEL"}
                       refundable={
                         VERIFIED_PAYMENT.includes(p.status)
                           ? p.amount - refundedTotals(p.refunds).committed

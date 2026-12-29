@@ -28,9 +28,12 @@ export function RefundControls({
   refunds,
   canRefund,
   manual = false,
+  hubtel = false,
 }: {
   // A payment staff took directly: the money is handed back by staff.
   manual?: boolean;
+  // A Hubtel payment: staff refund it in the Hubtel dashboard, then record it.
+  hubtel?: boolean;
   paymentId: string;
   provider: string;
   refundable: number;
@@ -158,9 +161,11 @@ export function RefundControls({
             const reason = String(new FormData(e.currentTarget).get("reason"));
             if (
               window.confirm(
-                manual
-                  ? `Record that ANLIMA paid ${money(pesewas)} back to the customer? Do this once the money has been handed over or sent. The customer is told.`
-                  : `Send ${money(pesewas)} back to the customer through ${provider}? This cannot be undone.`,
+                hubtel
+                  ? `Record a ${money(pesewas)} refund? First refund it to the customer in the Hubtel dashboard; this only records it here. The customer is told.`
+                  : manual
+                    ? `Record that ANLIMA paid ${money(pesewas)} back to the customer? Do this once the money has been handed over or sent. The customer is told.`
+                    : `Send ${money(pesewas)} back to the customer through ${provider}? This cannot be undone.`,
               )
             )
               void post(`/api/admin/payments/${paymentId}/refunds`, {

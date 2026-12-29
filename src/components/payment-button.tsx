@@ -83,7 +83,7 @@ export function PaymentButton({
   providers: PaymentOption[];
 }) {
   const [provider, setProvider] = useState<PaymentProvider>(
-    providers.find((p) => p.enabled)?.id ?? "PAYSTACK",
+    providers.find((p) => p.enabled)?.id ?? "HUBTEL",
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -111,7 +111,7 @@ export function PaymentButton({
             <span>
               <strong>{p.name}</strong>
               <span>
-                {p.enabled ? "Card or Mobile Money" : "Not available yet"}
+                {p.enabled ? "Mobile Money or card" : "Not available yet"}
               </span>
             </span>
           </label>

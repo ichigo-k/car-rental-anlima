@@ -1,6 +1,7 @@
 import { db } from "./db";
 import { verifyPayment } from "./paystack";
 import { verifyFlutterwave } from "./flutterwave";
+import { verifyHubtel } from "./hubtel";
 import { CheckoutError } from "./payment-checkout";
 export async function checkBookingPayment(reference: string, userId: string) {
   const booking = await db.booking.findFirst({ where: { reference, userId } });
@@ -14,11 +15,13 @@ export async function checkBookingPayment(reference: string, userId: string) {
   });
   await Promise.allSettled(
     attempts.map((p) =>
-      p.provider === "PAYSTACK"
-        ? verifyPayment(p.reference)
-        : p.provider === "FLUTTERWAVE"
-          ? verifyFlutterwave(p.reference)
-          : Promise.resolve(),
+      p.provider === "HUBTEL"
+        ? verifyHubtel(p.reference)
+        : p.provider === "PAYSTACK"
+          ? verifyPayment(p.reference)
+          : p.provider === "FLUTTERWAVE"
+            ? verifyFlutterwave(p.reference)
+            : Promise.resolve(),
     ),
   );
   const fresh = await db.booking.findUniqueOrThrow({

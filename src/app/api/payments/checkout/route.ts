@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   const parsed = z
     .object({
       reference: z.string().min(1).max(150),
-      provider: z.enum(PAYMENT_PROVIDERS).default("PAYSTACK"),
+      provider: z.enum(PAYMENT_PROVIDERS).default("HUBTEL"),
     })
     .safeParse(await req.json().catch(() => null));
   if (!parsed.success)

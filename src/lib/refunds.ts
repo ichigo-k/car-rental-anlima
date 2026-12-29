@@ -1,4 +1,5 @@
 import type { Refund } from "@prisma/client";
+import { refundedByStaff } from "./manual-payments";
 import { db } from "./db";
 import { money } from "./catalogue";
 import { providerKey } from "./payment-config";
@@ -222,14 +223,18 @@ export async function issueRefund(input: {
     return { created, payment };
   });
   const { created, payment } = refund;
-  // Money taken by staff is paid back by staff: the refund is recorded as
-  // done, with nothing sent to a provider.
-  if (payment.provider === "MANUAL") {
+  // Money taken by staff is paid back by staff, and Hubtel refunds are made
+  // by staff in the Hubtel dashboard: the refund is recorded as done, with
+  // nothing sent to a provider.
+  if (refundedByStaff(payment.provider)) {
     const saved = await db.refund.update({
       where: { id: created.id },
       data: {
         status: "PROCESSED",
-        providerStatus: "paid back by staff",
+        providerStatus:
+          payment.provider === "HUBTEL"
+            ? "refunded by staff on Hubtel"
+            : "paid back by staff",
         processedAt: new Date(),
       },
     });
@@ -291,7 +296,7 @@ export async function issueRefund(input: {
 export async function refreshRefund(
   refund: Refund & { payment: { provider: string } },
 ) {
-  if (refund.payment.provider === "MANUAL") return refund;
+  if (refundedByStaff(refund.payment.provider)) return refund;
   if (refund.status !== "PENDING" || !refund.providerRefundId) return refund;
   const raw = await statusAtProvider(
     refund.payment.provider,

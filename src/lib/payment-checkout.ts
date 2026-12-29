@@ -9,6 +9,8 @@ import {
 } from "./payment-options";
 import { blockingWhere, overlaps } from "./pricing";
 import { documentSummary, documentsReady, DOCUMENTS_NEEDED } from "./documents";
+import { startHubtelCheckout } from "./hubtel";
+import { smsNumber } from "./phone";
 export class CheckoutError extends Error {
   constructor(
     message: string,
@@ -27,7 +29,6 @@ export async function startCheckout(
       `${providerName(provider)} is not configured yet. No payment has been taken.`,
       503,
     );
-  const key = providerKey(provider);
   const payment = await db.$transaction(async (tx) => {
     const initial = await tx.booking.findFirst({
       where: { reference, userId },
@@ -83,7 +84,8 @@ export async function startCheckout(
       );
     const attempt = await tx.payment.create({
       data: {
-        reference: `${booking.reference}-${randomBytes(8).toString("hex")}`,
+        // Hubtel allows at most 32 characters.
+        reference: `${booking.reference}-${randomBytes(provider === "HUBTEL" ? 4 : 8).toString("hex")}`,
         bookingId: booking.id,
         amount: booking.total,
         provider,
@@ -94,6 +96,24 @@ export async function startCheckout(
   try {
     const base = process.env.BETTER_AUTH_URL!;
     const email = payment.booking.customerEmail ?? payment.booking.user.email;
+    if (provider === "HUBTEL") {
+      const url = await startHubtelCheckout({
+        reference: payment.reference,
+        amount: payment.amount,
+        bookingReference: payment.booking.reference,
+        base,
+        name: payment.booking.customerName ?? payment.booking.user.name,
+        email,
+        phone: smsNumber(payment.booking.phone),
+      });
+      if (payment.booking.holdExpiresAt <= new Date())
+        throw new CheckoutError(
+          "The payment window ended. Please check availability and reserve again.",
+          409,
+        );
+      return { url, provider };
+    }
+    const key = providerKey(provider);
     const body =
       provider === "PAYSTACK"
         ? {
@@ -162,7 +182,7 @@ export async function startCheckout(
     });
     if (error instanceof CheckoutError) throw error;
     throw new CheckoutError(
-      `${providerName(provider)} checkout could not be started. Please try again or choose the other payment option.`,
+      `${providerName(provider)} checkout could not be started. No payment has been taken. Please try again in a moment.`,
       502,
     );
   }

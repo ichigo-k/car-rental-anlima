@@ -15,9 +15,17 @@ export const methodLabel = (method: string | null) =>
 export const providerLabel = (provider: string, method?: string | null) =>
   provider === "MANUAL"
     ? `${methodLabel(method ?? null)} · recorded by staff`
-    : provider === "FLUTTERWAVE"
-      ? "Flutterwave"
-      : "Paystack";
+    : provider === "HUBTEL"
+      ? "Hubtel"
+      : provider === "FLUTTERWAVE"
+        ? "Flutterwave"
+        : "Paystack";
+
+// Refunds that staff make themselves and then record: cash and other
+// payments staff took, and Hubtel payments (refunded from the Hubtel
+// dashboard; Hubtel's checkout has no refund API).
+export const refundedByStaff = (provider: string) =>
+  provider === "MANUAL" || provider === "HUBTEL";
 
 export const manualPaymentInput = z.object({
   method: z.enum(Object.keys(PAYMENT_METHODS) as [PaymentMethod]),

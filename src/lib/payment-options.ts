@@ -1,4 +1,4 @@
-export const PAYMENT_PROVIDERS = ["PAYSTACK", "FLUTTERWAVE"] as const;
+export const PAYMENT_PROVIDERS = ["HUBTEL", "PAYSTACK", "FLUTTERWAVE"] as const;
 export type PaymentProvider = (typeof PAYMENT_PROVIDERS)[number];
 export type PaymentOption = {
   id: PaymentProvider;
@@ -6,7 +6,11 @@ export type PaymentOption = {
   enabled: boolean;
 };
 export const providerName = (provider: PaymentProvider) =>
-  provider === "PAYSTACK" ? "Paystack" : "Flutterwave";
+  provider === "HUBTEL"
+    ? "Hubtel"
+    : provider === "PAYSTACK"
+      ? "Paystack"
+      : "Flutterwave";
 export function paymentNoticeState(
   status: string | undefined,
   reviewCharge: boolean,
@@ -41,7 +45,10 @@ export function ghsToPesewas(value: unknown) {
     throw new Error("Invalid payment amount.");
   return amount;
 }
-export function hostedCheckoutUrl(value: unknown, provider: PaymentProvider) {
+export function hostedCheckoutUrl(
+  value: unknown,
+  provider: Exclude<PaymentProvider, "HUBTEL">,
+) {
   if (typeof value !== "string") throw new Error("Invalid checkout link.");
   const url = new URL(value);
   const host =

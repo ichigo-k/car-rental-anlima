@@ -107,3 +107,104 @@ test("settlement requires an exact provider, reference, amount, and GHS currency
       assertChargeMatches({ ...charge, ...mismatch }, payment),
     );
 });
+
+test("Hubtel checkout sends cedis, a short reference and our own return links", async () => {
+  const { hubtelCheckoutBody, hubtelCheckoutUrl, readHubtelStatus } =
+    await import("../src/lib/hubtel");
+  const body = hubtelCheckoutBody({
+    reference: "AN-BC345D94FE5B-1a2b3c4d",
+    amount: 156000,
+    bookingReference: "AN-BC345D94FE5B",
+    base: "https://anlimacarrental.com",
+    account: "2012345",
+    name: "Test Customer",
+    email: "customer@example.com",
+    phone: "233241234567",
+  });
+  assert.equal(body.totalAmount, 1560);
+  assert.equal(body.clientReference.length <= 32, true);
+  assert.equal(
+    body.callbackUrl,
+    "https://anlimacarrental.com/api/webhooks/hubtel",
+  );
+  assert.match(
+    body.returnUrl,
+    /\/api\/payments\/hubtel\/return\?reference=AN-BC345D94FE5B-1a2b3c4d$/,
+  );
+  assert.match(body.cancellationUrl, /cancelled=1$/);
+  assert.throws(() =>
+    hubtelCheckoutBody({
+      ...body,
+      reference: "x".repeat(33),
+      amount: 100,
+      bookingReference: "AN-1",
+      base: "https://a",
+      account: "1",
+      name: "n",
+      email: "e",
+      phone: null,
+    }),
+  );
+
+  assert.equal(
+    hubtelCheckoutUrl("https://pay.hubtel.com/abc123"),
+    "https://pay.hubtel.com/abc123",
+  );
+  for (const bad of [
+    "http://pay.hubtel.com/abc",
+    "https://pay.hubtel.com.evil.example/abc",
+    "https://evilhubtel.com/abc",
+    "https://user:pw@pay.hubtel.com/abc",
+  ])
+    assert.throws(() => hubtelCheckoutUrl(bad), bad);
+
+  const ref = "AN-BC345D94FE5B-1a2b3c4d";
+  const paid = {
+    responseCode: "0000",
+    data: {
+      status: "Paid",
+      clientReference: ref,
+      amount: 1560,
+      currencyCode: "GHS",
+    },
+  };
+  assert.deepEqual(readHubtelStatus(paid, ref), {
+    amount: 156000,
+    currency: "GHS",
+  });
+  assert.deepEqual(
+    readHubtelStatus({ ...paid, data: { ...paid.data, amount: 0.1 } }, ref),
+    { amount: 10, currency: "GHS" },
+  );
+  assert.equal(
+    readHubtelStatus(
+      { ...paid, data: { ...paid.data, status: "Unpaid" } },
+      ref,
+    ),
+    null,
+  );
+  assert.equal(
+    readHubtelStatus(
+      { ...paid, data: { ...paid.data, status: "Refunded" } },
+      ref,
+    ),
+    null,
+  );
+  assert.equal(readHubtelStatus({ ...paid, responseCode: "2001" }, ref), null);
+  assert.equal(readHubtelStatus(null, ref), null);
+  assert.throws(() => readHubtelStatus(paid, "AN-OTHER-00000000"), /mismatch/);
+});
+
+test("only Hubtel is offered at checkout, and its refunds are made by staff", async () => {
+  const { paymentOptions } = await import("../src/lib/payment-config");
+  const { refundedByStaff, providerLabel } =
+    await import("../src/lib/manual-payments");
+  assert.deepEqual(
+    paymentOptions().map((p) => p.id),
+    ["HUBTEL"],
+  );
+  assert.equal(refundedByStaff("HUBTEL"), true);
+  assert.equal(refundedByStaff("MANUAL"), true);
+  assert.equal(refundedByStaff("PAYSTACK"), false);
+  assert.equal(providerLabel("HUBTEL"), "Hubtel");
+});

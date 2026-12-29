@@ -122,6 +122,7 @@ export default async function Reports({
               Provider
               <select name="provider" defaultValue={q.provider ?? ""}>
                 <option value="">All payment types</option>
+                <option value="HUBTEL">Hubtel</option>
                 <option value="PAYSTACK">Paystack</option>
                 <option value="FLUTTERWAVE">Flutterwave</option>
                 <option value="MANUAL">Recorded by staff</option>
