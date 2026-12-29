@@ -4,14 +4,12 @@ Guide FR-023 and AC-10. Scripts: `deploy/backup.sh` and `deploy/restore-test.sh`
 
 ## What is backed up
 
-- **The database:** every night, a full `pg_dump` over Neon's direct connection.
+- **The database:** every night, a full `pg_dump` of the PostgreSQL 18 database on the VPS (moved from Neon with `deploy/move-db.sh`).
 - **Photos and customer documents:** the upload folder (`UPLOAD_DIR`, default `/var/www/anlima/storage/uploads`). Customer documents in it are encrypted. To restore them you also need the same `IDENTITY_ENCRYPTION_SECRET` (or `BETTER_AUTH_SECRET`), so keep a copy of the server's `.env` somewhere safe, separate from the backups.
 
 Both go to `/var/backups/anlima` (readable by root only) and are kept for 14 days (`BACKUP_KEEP_DAYS`).
 
-Neon also keeps its own history, so the database can be restored to a recent point in time from the Neon console. How far back depends on the Neon plan.
-
-**Off-site copies.** The nightly files live on the same VPS, so they do not protect against losing the VPS itself. Enable Hostinger's VPS backups or snapshots, or copy `/var/backups/anlima` elsewhere (for example with `rclone` to cloud storage).
+**Off-site copies matter.** The database and the nightly files are on the same VPS, so they do not protect against losing the VPS itself. Enable Hostinger's VPS backups or snapshots, or copy `/var/backups/anlima` elsewhere (for example with `rclone` to cloud storage).
 
 ## Setting up (once, on the VPS)
 
@@ -50,7 +48,6 @@ It then deletes the container. The live database is never touched.
 
 1. Stop the app: `pm2 stop anlima`.
 2. Database:
-   - **Neon point-in-time restore** is usually best.
-   - **From a nightly file:** `pg_restore --clean --if-exists --no-owner --no-privileges --dbname="<direct DATABASE_URL>" /var/backups/anlima/db-YYYYMMDD-HHMM.dump`.
+   - **From a nightly file:** `pg_restore --clean --if-exists --no-owner --no-privileges --dbname="<DATABASE_URL from .env>" /var/backups/anlima/db-YYYYMMDD-HHMM.dump`.
 3. Photos: `tar -xzf /var/backups/anlima/photos-YYYYMMDD-HHMM.tar.gz -C /var/www/anlima/storage`.
 4. Start the app (`pm2 start anlima`) and check `https://anlimacarrental.com/api/health`.

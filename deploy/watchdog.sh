@@ -3,6 +3,8 @@
 # server. A 503 means the database or storage is down, which a restart does not
 # fix, so that is only logged. Other sites on the server are not touched.
 LOG=/var/log/anlima-watchdog.log
+# deploy/move-db.sh stops the site on purpose; stay quiet for up to an hour.
+[ -n "$(find /run/anlima-maintenance -mmin -60 2>/dev/null)" ] && exit 0
 check() { curl -s -o /dev/null -m 15 -w '%{http_code}' http://127.0.0.1:3100/api/health; }
 code=$(check)
 [ "$code" = 200 ] && exit 0
