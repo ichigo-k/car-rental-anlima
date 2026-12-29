@@ -7,10 +7,14 @@ Customers pay through **Hubtel Online Checkout** only, for now (Mobile Money and
 1. In the Hubtel merchant dashboard, get the **API ID**, **API key** and the **merchant account (POS sales) number**, and put them in `.env`:
 
    ```dotenv
-   HUBTEL_CLIENT_ID=your-api-id
-   HUBTEL_CLIENT_SECRET=your-api-key
-   HUBTEL_MERCHANT_ACCOUNT=your-merchant-account-number
+   HUBTEL_API_ID=your-api-id
+   HUBTEL_API_KEY=your-api-key
+   HUBTEL_COLLECTION_ACCOUNT=your-merchant-account-number
+   # Hubtel's callback addresses, from Hubtel's callbacks docs
+   HUBTEL_CALLBACK_IPS=
    ```
+
+   For testing only, `HUBTEL_SANDBOX_URL=https://developers.hubtel.com/sandbox/v1` with sandbox keys (`sk_test_…`) routes every request to Hubtel's sandbox. Remove it and use production keys on the live site.
 
 2. Ask Hubtel to **allow the server's IP address** for the transaction status service (`api-txnstatus.hubtel.com`). Every payment is confirmed through it; without the allow-listing, customers pay but bookings stay "awaiting payment" until staff check.
 3. Restart the app (`bash deploy/update.sh`).
@@ -18,7 +22,7 @@ Customers pay through **Hubtel Online Checkout** only, for now (Mobile Money and
 How it works:
 
 - Checkout: `POST https://payproxyapi.hubtel.com/items/initiate` (Basic auth with API ID and key) with the amount in cedis, a client reference of at most 32 characters (`AN-…-xxxxxxxx`), and three links the app sets itself: the callback `https://YOUR_DOMAIN/api/webhooks/hubtel`, the return `…/api/payments/hubtel/return?reference=…` and the cancellation link. The customer is sent to the `checkoutUrl` Hubtel returns (only `*.hubtel.com` https links are accepted).
-- Confirmation: `GET https://api-txnstatus.hubtel.com/transactions/{merchant account}/status?clientReference=…`. Only `status: "Paid"` with the same reference, GHS and the exact amount confirms the booking. Hubtel's callback is not signed, so it is used only as a prompt to ask the status service; the return link and the customer's "check payment status" button ask too.
+- Confirmation: `GET https://api-txnstatus.hubtel.com/transactions/{merchant account}/status?clientReference=…`. Only `status: "Paid"` with the same reference, GHS and the exact amount confirms the booking. Hubtel's callback is not signed, so it is accepted only from `HUBTEL_CALLBACK_IPS` (when set) and used only as a prompt to ask the status service; the return link, the customer's "check payment status" button and the notifications cron (every payment still waiting 5 minutes after checkout) ask too.
 - Refunds: Hubtel's checkout has no refund API. Staff refund the customer in the Hubtel dashboard, then record the refund on the admin Payments page (it is recorded as done and the customer is told).
 
 ## Environment

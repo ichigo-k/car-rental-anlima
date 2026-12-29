@@ -3,6 +3,7 @@ import { deliverQueued, queueReminders } from "@/lib/notify";
 import { db } from "@/lib/db";
 import { removeAbandonedPhotos } from "@/lib/photos";
 import { refreshPendingRefunds } from "@/lib/refunds";
+import { reconcileHubtel } from "@/lib/hubtel";
 import { removeOldRejectedDocuments } from "@/lib/documents";
 import { removeOldSiteEvents } from "@/lib/site-analytics";
 import { checkOperations, cronAuthorised } from "@/lib/monitoring";
@@ -26,6 +27,7 @@ export async function GET(req: Request) {
   const delivery = await deliverQueued(100);
   const abandonedPhotos = await removeAbandonedPhotos(db);
   const refundsChecked = await refreshPendingRefunds();
+  const hubtelConfirmed = await reconcileHubtel();
   const rejectedDocumentsRemoved = await removeOldRejectedDocuments(db);
   const oldSiteEventsRemoved = await removeOldSiteEvents(db);
   const tracked = await db.vehicle.findMany({
@@ -44,6 +46,7 @@ export async function GET(req: Request) {
       ...delivery,
       abandonedPhotos,
       refundsChecked,
+      hubtelConfirmed,
       rejectedDocumentsRemoved,
       oldSiteEventsRemoved,
       geofenceEvents,

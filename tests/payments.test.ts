@@ -208,3 +208,24 @@ test("only Hubtel is offered at checkout, and its refunds are made by staff", as
   assert.equal(refundedByStaff("PAYSTACK"), false);
   assert.equal(providerLabel("HUBTEL"), "Hubtel");
 });
+
+test("Hubtel requests go to production unless the sandbox is set, and callbacks can be limited to Hubtel's addresses", async () => {
+  const { hubtelUrl, callbackAllowed } = await import("../src/lib/hubtel");
+  const before = process.env.HUBTEL_SANDBOX_URL;
+  delete process.env.HUBTEL_SANDBOX_URL;
+  assert.equal(
+    hubtelUrl("payproxyapi", "/items/initiate"),
+    "https://payproxyapi.hubtel.com/items/initiate",
+  );
+  process.env.HUBTEL_SANDBOX_URL = "https://developers.hubtel.com/sandbox/v1/";
+  assert.equal(
+    hubtelUrl("api-txnstatus", "/transactions/1/status"),
+    "https://developers.hubtel.com/sandbox/v1/api-txnstatus/transactions/1/status",
+  );
+  if (before === undefined) delete process.env.HUBTEL_SANDBOX_URL;
+  else process.env.HUBTEL_SANDBOX_URL = before;
+  assert.equal(callbackAllowed("1.2.3.4", ""), true, "no list yet: allowed");
+  assert.equal(callbackAllowed("1.2.3.4", "1.2.3.4, 5.6.7.8"), true);
+  assert.equal(callbackAllowed("9.9.9.9", "1.2.3.4, 5.6.7.8"), false);
+  assert.equal(callbackAllowed(null, "1.2.3.4"), false);
+});

@@ -7,23 +7,45 @@ import { recordVerifiedPayment } from "./payment-verification";
 // service says the payment is "Paid" for the full amount. Hubtel's callback
 // is not signed, so it is only a prompt to ask the status service.
 //
-// Settings (from the Hubtel merchant dashboard, Developer/API keys):
-//   HUBTEL_CLIENT_ID, HUBTEL_CLIENT_SECRET  API ID and API key (Basic auth)
-//   HUBTEL_MERCHANT_ACCOUNT                 merchant account (POS sales) number
+// Follows .claude/skills/hubtel-integrate (Hubtel's integration rules).
+//
+// Settings, server .env only (from the Hubtel merchant dashboard):
+//   HUBTEL_API_ID, HUBTEL_API_KEY   Basic auth for every request
+//   HUBTEL_COLLECTION_ACCOUNT       merchant account (POS sales) number
+//   HUBTEL_CALLBACK_IPS             Hubtel's callback addresses, comma separated
+//   HUBTEL_SANDBOX_URL              only for testing: Hubtel's sandbox base URL
 // The status service only answers from IP addresses Hubtel has allowed, so
 // the server's IP must be registered with Hubtel.
-const INITIATE_URL = "https://payproxyapi.hubtel.com/items/initiate";
-const STATUS_URL = "https://api-txnstatus.hubtel.com/transactions";
+
+// Production by default; with HUBTEL_SANDBOX_URL set, requests go to
+// <sandbox>/<host prefix>/<path> instead.
+export function hubtelUrl(host: "payproxyapi" | "api-txnstatus", path: string) {
+  const sandbox = process.env.HUBTEL_SANDBOX_URL?.replace(/\/+$/, "");
+  return sandbox
+    ? `${sandbox}/${host}${path}`
+    : `https://${host}.hubtel.com${path}`;
+}
 
 export function hubtelSettings() {
-  const clientId = process.env.HUBTEL_CLIENT_ID;
-  const clientSecret = process.env.HUBTEL_CLIENT_SECRET;
-  const account = process.env.HUBTEL_MERCHANT_ACCOUNT;
-  if (!clientId || !clientSecret || !account) return null;
+  const id = process.env.HUBTEL_API_ID;
+  const key = process.env.HUBTEL_API_KEY;
+  const account = process.env.HUBTEL_COLLECTION_ACCOUNT;
+  if (!id || !key || !account) return null;
   return {
-    auth: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString("base64")}`,
+    auth: `Basic ${Buffer.from(`${id}:${key}`).toString("base64")}`,
     account,
   };
+}
+
+// Callbacks are not signed, so they are accepted only from the addresses
+// Hubtel lists for its callbacks. Until the list is set, every callback is
+// accepted, which is safe because a callback only prompts a status check.
+export function callbackAllowed(ip: string | null, list?: string) {
+  const allowed = (list ?? process.env.HUBTEL_CALLBACK_IPS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return !allowed.length || (!!ip && allowed.includes(ip));
 }
 const settings = () => {
   const s = hubtelSettings();
@@ -82,7 +104,7 @@ export async function startHubtelCheckout(
   input: Omit<Parameters<typeof hubtelCheckoutBody>[0], "account">,
 ) {
   const { auth, account } = settings();
-  const response = await fetch(INITIATE_URL, {
+  const response = await fetch(hubtelUrl("payproxyapi", "/items/initiate"), {
     method: "POST",
     headers: {
       Authorization: auth,
@@ -136,7 +158,10 @@ export async function verifyHubtel(reference: string) {
     throw new Error("Payment not found.");
   const { auth, account } = settings();
   const response = await fetch(
-    `${STATUS_URL}/${encodeURIComponent(account)}/status?clientReference=${encodeURIComponent(reference)}`,
+    hubtelUrl(
+      "api-txnstatus",
+      `/transactions/${encodeURIComponent(account)}/status?clientReference=${encodeURIComponent(reference)}`,
+    ),
     {
       headers: { Authorization: auth, Accept: "application/json" },
       cache: "no-store",
@@ -148,4 +173,28 @@ export async function verifyHubtel(reference: string) {
     : null;
   if (!paid) throw new Error("Payment has not been verified yet.");
   return recordVerifiedPayment({ reference, provider: "HUBTEL", ...paid });
+}
+
+// Hubtel payments still awaiting confirmation 5 minutes after checkout
+// started are checked again (a lost callback, or a customer who never came
+// back). Run by the notifications cron. Older than two days: given up on.
+export async function reconcileHubtel(now = new Date()) {
+  if (!hubtelSettings()) return 0;
+  const waiting = await db.payment.findMany({
+    where: {
+      provider: "HUBTEL",
+      status: { in: ["PENDING", "FAILED"] },
+      createdAt: {
+        lte: new Date(now.getTime() - 5 * 60000),
+        gte: new Date(now.getTime() - 2 * 86400000),
+      },
+      booking: { status: "PENDING_PAYMENT" },
+    },
+    select: { reference: true },
+    take: 50,
+  });
+  const results = await Promise.allSettled(
+    waiting.map((p) => verifyHubtel(p.reference)),
+  );
+  return results.filter((r) => r.status === "fulfilled").length;
 }

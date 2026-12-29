@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { HUBTEL_REFERENCE, hubtelSettings, verifyHubtel } from "@/lib/hubtel";
+import {
+  HUBTEL_REFERENCE,
+  callbackAllowed,
+  hubtelSettings,
+  verifyHubtel,
+} from "@/lib/hubtel";
 
 // Hubtel's checkout callback. It is not signed, so its contents are never
 // trusted: it only names a payment, which is then checked with Hubtel's
@@ -11,6 +16,9 @@ export async function POST(req: Request) {
       { error: "Provider unavailable" },
       { status: 503 },
     );
+  // nginx sets X-Real-IP to the caller's address.
+  if (!callbackAllowed(req.headers.get("x-real-ip")))
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const body = await req.text();
   if (Buffer.byteLength(body) > 100000)
     return NextResponse.json({ error: "Payload too large" }, { status: 413 });
