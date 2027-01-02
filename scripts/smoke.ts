@@ -663,8 +663,11 @@ async function main() {
     await exportOf(`type=fleet&vehicleId=${car.id}`),
     new RegExp(car.name),
   );
-  for (const type of ["payments", "returns", "customers"])
+  for (const type of ["payments", "returns", "customers", "revenue"])
     await exportOf(`type=${type}`);
+  // Revenue report should include the test vehicle
+  const revenueReport = await exportOf(`type=revenue&vehicleId=${car.id}`);
+  assert.match(revenueReport, new RegExp(car.name));
   const exportAudit = await db.auditEvent.findFirst({
     where: { actorId: userId, action: "REPORT_EXPORTED", entityId: "bookings" },
     orderBy: { createdAt: "desc" },

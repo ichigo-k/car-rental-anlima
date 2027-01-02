@@ -185,6 +185,7 @@ model Booking {
   licenceNumber      String?
   licenceExpiry      DateTime?
   status             String            @default("PENDING_PAYMENT")
+  paymentMethod      String            @default("ONLINE") // ONLINE or CASH_ON_PICKUP
   days               Int
   dailyRate          Int
   rentalAmount       Int

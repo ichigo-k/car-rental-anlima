@@ -28,6 +28,7 @@ import {
   AGENT_TERMS_VERSION,
   agentState,
 } from "@/lib/agents";
+import { queueBookingMessages, deliverSoon } from "@/lib/notify";
 export async function POST(req: Request) {
   if (
     req.headers.get("origin") !== new URL(process.env.BETTER_AUTH_URL!).origin
@@ -216,13 +217,15 @@ export async function POST(req: Request) {
               ],
             },
             agentPercent,
+            paymentMethod: v.paymentMethod,
             termsVersion: agentPercent
               ? `${RENTAL_TERMS_VERSION}+agent-${AGENT_TERMS_VERSION}`
               : RENTAL_TERMS_VERSION,
             termsAcceptedAt: new Date(),
-            holdExpiresAt: new Date(
-              Date.now() + RESERVATION_HOLD_MINUTES * 60000,
-            ),
+            holdExpiresAt:
+              v.paymentMethod === "CASH_ON_PICKUP"
+                ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 days for cash bookings
+                : new Date(Date.now() + RESERVATION_HOLD_MINUTES * 60000),
           },
         });
         await tx.auditEvent.create({
@@ -230,16 +233,26 @@ export async function POST(req: Request) {
             actorId: current.user.id,
             action: "BOOKING_CREATED",
             entityId: created.id,
-            detail: `15 minute payment hold; rental terms ${RENTAL_TERMS_VERSION} accepted`,
+            detail: `${v.paymentMethod === "CASH_ON_PICKUP" ? "Cash on pickup" : "Online payment"}; rental terms ${RENTAL_TERMS_VERSION} accepted`,
           },
         });
         return created;
       },
       { maxWait: 15000, timeout: 30000 },
     );
+
+    // Send notification for cash-on-pickup bookings
+    if (v.paymentMethod === "CASH_ON_PICKUP") {
+      await queueBookingMessages(db, booking.id, "CASH_BOOKING_REQUEST", [
+        "operations",
+      ]);
+      deliverSoon();
+    }
+
     return NextResponse.json({
       reference: booking.reference,
       holdExpiresAt: booking.holdExpiresAt,
+      paymentMethod: v.paymentMethod,
     });
   } catch (error) {
     return NextResponse.json(

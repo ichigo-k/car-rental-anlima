@@ -21,6 +21,7 @@ const DATE_LABEL: Record<ReportType, string> = {
   fleet: "Period",
   returns: "Returned",
   customers: "Booking made",
+  revenue: "Pickup",
 };
 const BOOKING_STATUSES = [
   "PENDING_PAYMENT",
@@ -139,7 +140,7 @@ export default async function Reports({
             </label>
           </>
         )}
-        {has("bookings", "fleet", "returns") && (
+        {has("bookings", "fleet", "returns", "revenue") && (
           <>
             <label>
               Category

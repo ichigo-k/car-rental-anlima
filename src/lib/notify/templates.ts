@@ -22,6 +22,7 @@ export const TEMPLATES = [
   "RETURN_REMINDER",
   "RETURN_OVERDUE",
   "REVIEW_REQUEST",
+  "CASH_BOOKING_REQUEST",
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
 export type Audience = "customer" | "operations";
@@ -67,6 +68,10 @@ Questions? Call ${COMPANY.phone} or email ${COMPANY.email}, ${COMPANY.hours}.`;
       RETURN_OVERDUE: [
         "Return overdue",
         "This car has not been returned and is past its return time.",
+      ],
+      CASH_BOOKING_REQUEST: [
+        "Cash booking request",
+        "A customer requested to pay cash on pickup. Please contact them to confirm the booking.",
       ],
     };
     const entry = ops[template];

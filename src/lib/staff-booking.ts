@@ -296,7 +296,7 @@ export async function recordManualPayment(
     async (tx) => {
       const b = await tx.booking.findUnique({
         where: { id: bookingId },
-        select: { vehicleId: true },
+        select: { vehicleId: true, paymentMethod: true },
       });
       if (!b) throw new StaffBookingError("Booking not found.");
       await tx.$queryRaw`SELECT id FROM "Vehicle" WHERE id = ${b.vehicleId} FOR UPDATE`;
@@ -352,14 +352,21 @@ export async function recordManualPayment(
           where: { id: booking.id },
           data: { status: "CONFIRMED" },
         });
-        await queueBookingMessages(tx, booking.id, "BOOKING_CONFIRMED");
+        // For cash-on-pickup bookings, send a specific confirmation message
+        if (booking.paymentMethod === "CASH_ON_PICKUP") {
+          await queueBookingMessages(tx, booking.id, "BOOKING_CONFIRMED", [
+            "customer",
+          ]);
+        } else {
+          await queueBookingMessages(tx, booking.id, "BOOKING_CONFIRMED");
+        }
       }
       await tx.auditEvent.create({
         data: {
           actorId: staffId,
           action: "PAYMENT_RECORDED",
           entityId: booking.id,
-          detail: `${created.reference}: ${payment.amount} by ${payment.method}${payment.note ? `; ${payment.note}` : ""}${confirm ? "; booking confirmed" : ""}`,
+          detail: `${created.reference}: ${payment.amount} by ${payment.method}${payment.note ? `; ${payment.note}` : ""}${confirm ? "; booking confirmed" : ""}${booking.paymentMethod === "CASH_ON_PICKUP" ? " (cash on pickup)" : ""}`,
         },
       });
       return { confirmed: confirm };

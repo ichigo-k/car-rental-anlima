@@ -112,6 +112,7 @@ export function BookingForm({
     extraDriverName: "",
     extraDriverLicence: "",
     terms: false,
+    paymentMethod: "ONLINE" as "ONLINE" | "CASH_ON_PICKUP",
   });
   // The daily rate for the chosen service; the server quote adds discounts
   // and extras.
@@ -436,6 +437,7 @@ export function BookingForm({
         vehicleId: car.id,
         pickup: new Date(values.pickup).toISOString(),
         returnAt: new Date(values.returnAt).toISOString(),
+        paymentMethod: values.paymentMethod,
       };
       const parsed = reservationInput.safeParse(body);
       if (!parsed.success) throw new Error(parsed.error.issues[0].message);
@@ -896,6 +898,27 @@ export function BookingForm({
                 </dd>
               </div>
             </dl>
+            <fieldset className="service-choice">
+              <legend>Payment method</legend>
+              <label className="check">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={values.paymentMethod === "ONLINE"}
+                  onChange={() => field("paymentMethod", "ONLINE")}
+                />
+                <span>Pay online now · Card or Mobile Money</span>
+              </label>
+              <label className="check">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={values.paymentMethod === "CASH_ON_PICKUP"}
+                  onChange={() => field("paymentMethod", "CASH_ON_PICKUP")}
+                />
+                <span>Pay cash on pickup · We'll contact you to confirm</span>
+              </label>
+            </fieldset>
             <label className="check">
               <input
                 type="checkbox"
@@ -911,9 +934,9 @@ export function BookingForm({
               </span>
             </label>
             <p className="reservation-hold-note">
-              Reserve now, pay within {RESERVATION_HOLD_MINUTES} minutes. Your
-              car is confirmed only after payment is verified. Unpaid holds
-              expire automatically.
+              {values.paymentMethod === "ONLINE"
+                ? `Reserve now, pay within ${RESERVATION_HOLD_MINUTES} minutes. Your car is confirmed only after payment is verified. Unpaid holds expire automatically.`
+                : "Reserve now and pay cash on pickup. Our team will contact you to confirm your booking details."}
             </p>
           </div>
         </Step>

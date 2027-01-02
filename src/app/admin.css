@@ -354,6 +354,11 @@
   background: #fbf0d0;
   color: #7b5b13;
 }
+.cash-booking-badge {
+  background: #e3f2fd;
+  color: #1565c0;
+  border: 1px solid #90caf9;
+}
 .admin-filters {
   margin: 25px 0 15px;
   display: flex;

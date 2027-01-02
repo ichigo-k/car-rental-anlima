@@ -61,6 +61,9 @@ export default async function Reservations({
     "EXPIRED",
   ];
   const status = statuses.includes(q.status ?? "") ? q.status : "";
+  const paymentMethod = ["ONLINE", "CASH_ON_PICKUP"].includes(q.paymentMethod ?? "")
+    ? q.paymentMethod
+    : "";
   const search = (q.q ?? "").trim().slice(0, 100);
   const conditions: Prisma.BookingWhereInput[] = [];
   if (status === "EXPIRED")
@@ -70,6 +73,7 @@ export default async function Reservations({
       status,
       ...(status === "PENDING_PAYMENT" ? { holdExpiresAt: { gt: now } } : {}),
     });
+  if (paymentMethod) conditions.push({ paymentMethod });
   if (q.window === "pickups")
     conditions.push({ status: "CONFIRMED", pickup: { gte: start, lt: end } });
   if (q.window === "returns")
@@ -127,6 +131,7 @@ export default async function Reservations({
               refunds: { select: { amount: true, status: true } },
             },
           },
+          // Add paymentMethod field if it exists in the schema
         },
         orderBy: { createdAt: "desc" },
         take: pageSize,
@@ -136,7 +141,7 @@ export default async function Reservations({
     ]),
   ]);
   const pageLink = (n: number) =>
-    `/admin/bookings?${new URLSearchParams({ ...(search ? { q: search } : {}), ...(status ? { status } : {}), ...(q.window ? { window: q.window } : {}), page: String(n) })}`;
+    `/admin/bookings?${new URLSearchParams({ ...(search ? { q: search } : {}), ...(status ? { status } : {}), ...(paymentMethod ? { paymentMethod } : {}), ...(q.window ? { window: q.window } : {}), page: String(n) })}`;
   return (
     <>
       <div className="admin-top">
@@ -176,6 +181,14 @@ export default async function Reservations({
                 {statusLabel(s)}
               </option>
             ))}
+          </select>
+        </label>
+        <label>
+          Payment method
+          <select name="paymentMethod" defaultValue={paymentMethod}>
+            <option value="">All payment methods</option>
+            <option value="ONLINE">Online payment</option>
+            <option value="CASH_ON_PICKUP">Cash on pickup</option>
           </select>
         </label>
         {q.window && <input type="hidden" name="window" value={q.window} />}
@@ -230,6 +243,11 @@ export default async function Reservations({
                 )}
                 {b.createdBy && (
                   <span className="ops-status">Recorded by staff</span>
+                )}
+                {b.paymentMethod === "CASH_ON_PICKUP" && (
+                  <span className="ops-status cash-booking-badge">
+                    Cash on pickup
+                  </span>
                 )}
               </div>
               <div className="admin-booking-info">

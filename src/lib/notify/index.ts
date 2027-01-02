@@ -22,6 +22,12 @@ const CUSTOMER_SMS: Template[] = [
 ];
 export const MAX_ATTEMPTS = 5;
 
+// Special recipients for cash booking requests
+const CASH_BOOKING_EMAILS = [
+  "info@anlimacarrental.com",
+  "sheldon1037@gmail.com",
+];
+
 // Queues a booking's messages in the caller's transaction. The dedupe key
 // makes each (template, booking, audience, channel) message unique, so
 // retries and repeated reminder runs never send it twice. Events that can
@@ -68,8 +74,16 @@ export async function queueBookingMessages(
     if (CUSTOMER_SMS.includes(template))
       add("customer", "SMS", smsNumber(b.phone));
   }
-  if (audiences.includes("operations"))
-    add("operations", "EMAIL", process.env.OPERATIONS_EMAIL);
+  if (audiences.includes("operations")) {
+    // For cash booking requests, send to specific emails
+    if (template === "CASH_BOOKING_REQUEST") {
+      for (const email of CASH_BOOKING_EMAILS) {
+        add("operations", "EMAIL", email);
+      }
+    } else {
+      add("operations", "EMAIL", process.env.OPERATIONS_EMAIL);
+    }
+  }
   if (!rows.length) return 0;
   const created = await tx.notification.createMany({
     data: rows,

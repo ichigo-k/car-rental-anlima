@@ -52,6 +52,7 @@ export const reservationInput = z
       .regex(/^[A-Z0-9-]*$/)
       .optional(),
     expectedTotal: z.number().int().nonnegative().optional(),
+    paymentMethod: z.enum(["ONLINE", "CASH_ON_PICKUP"]).default("ONLINE"),
   })
   .merge(rentalOptionsInput)
   .superRefine((v, ctx) => {

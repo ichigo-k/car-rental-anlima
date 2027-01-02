@@ -12,6 +12,7 @@ export const REPORTS = {
   fleet: "Fleet utilisation",
   returns: "Returns and charges",
   customers: "Customers",
+  revenue: "Revenue per car",
 } as const;
 export type ReportType = keyof typeof REPORTS;
 export type Filters = {
@@ -491,6 +492,123 @@ async function customers(db: PrismaClient, f: Filters): Promise<Report> {
   };
 }
 
+async function revenue(db: PrismaClient, f: Filters): Promise<Report> {
+  // Get all vehicles with their bookings and payments
+  const vehicles = await db.vehicle.findMany({
+    where: {
+      ...(f.vehicleId ? { id: f.vehicleId } : {}),
+      ...(f.category ? { category: f.category } : {}),
+    },
+    include: {
+      bookings: {
+        where: {
+          ...(range(f) ? { pickup: range(f) } : {}),
+        },
+        include: {
+          payments: {
+            include: {
+              refunds: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+
+  const rows = vehicles.map((vehicle) => {
+    let totalRevenue = 0;
+    let totalRefunds = 0;
+    let totalRentals = 0;
+    let totalRentalDays = 0;
+    let completedRentals = 0;
+
+    for (const booking of vehicle.bookings) {
+      // Only count verified payments
+      const verifiedPayments = booking.payments.filter((p) =>
+        VERIFIED_PAYMENT.includes(p.status),
+      );
+
+      for (const payment of verifiedPayments) {
+        totalRevenue += payment.amount;
+        const refundTotals = refundedTotals(payment.refunds);
+        totalRefunds += refundTotals.processed;
+      }
+
+      // Count completed rentals (RETURNED or CLOSED)
+      if (["RETURNED", "CLOSED"].includes(booking.status)) {
+        completedRentals++;
+        totalRentalDays += booking.days;
+      }
+
+      totalRentals++;
+    }
+
+    const netRevenue = totalRevenue - totalRefunds;
+    const avgPerRental = totalRentals > 0 ? netRevenue / totalRentals : 0;
+    const avgPerDay = totalRentalDays > 0 ? netRevenue / totalRentalDays : 0;
+
+    return {
+      car: vehicle.name,
+      category: vehicle.category,
+      rentals: totalRentals,
+      completedRentals,
+      rentalDays: totalRentalDays,
+      grossRevenue: totalRevenue,
+      refunds: totalRefunds,
+      netRevenue,
+      avgPerRental: Math.round(avgPerRental),
+      avgPerDay: Math.round(avgPerDay),
+    };
+  });
+
+  // Calculate totals for summary
+  const totalNetRevenue = rows.reduce((s, r) => s + r.netRevenue, 0);
+  const totalGrossRevenue = rows.reduce((s, r) => s + r.grossRevenue, 0);
+  const totalRefunds = rows.reduce((s, r) => s + r.refunds, 0);
+  const totalRentals = rows.reduce((s, r) => s + r.rentals, 0);
+  const totalCompletedRentals = rows.reduce((s, r) => s + r.completedRentals, 0);
+  const totalRentalDays = rows.reduce((s, r) => s + r.rentalDays, 0);
+
+  return {
+    type: "revenue",
+    title: REPORTS.revenue,
+    columns: [
+      { key: "car", label: "Car", kind: "text" },
+      { key: "category", label: "Category", kind: "text" },
+      { key: "rentals", label: "Total Rentals", kind: "number" },
+      { key: "completedRentals", label: "Completed", kind: "number" },
+      { key: "rentalDays", label: "Rental Days", kind: "number" },
+      { key: "grossRevenue", label: "Gross Revenue", kind: "money" },
+      { key: "refunds", label: "Refunds", kind: "money" },
+      { key: "netRevenue", label: "Net Revenue", kind: "money" },
+      { key: "avgPerRental", label: "Avg per Rental", kind: "money" },
+      { key: "avgPerDay", label: "Avg per Day", kind: "money" },
+    ],
+    rows,
+    summary: [
+      { label: "Total Cars", value: rows.length, kind: "number" },
+      { label: "Total Rentals", value: totalRentals, kind: "number" },
+      { label: "Completed Rentals", value: totalCompletedRentals, kind: "number" },
+      { label: "Total Rental Days", value: totalRentalDays, kind: "number" },
+      { label: "Gross Revenue", value: totalGrossRevenue, kind: "money" },
+      { label: "Total Refunds", value: totalRefunds, kind: "money" },
+      { label: "Net Revenue", value: totalNetRevenue, kind: "money" },
+      {
+        label: "Avg per Rental",
+        value: totalRentals > 0 ? Math.round(totalNetRevenue / totalRentals) : 0,
+        kind: "money",
+      },
+      {
+        label: "Avg per Day",
+        value: totalRentalDays > 0 ? Math.round(totalNetRevenue / totalRentalDays) : 0,
+        kind: "money",
+      },
+    ],
+    truncated: false,
+  };
+}
+
 export function runReport(
   db: PrismaClient,
   type: ReportType,
@@ -508,6 +626,8 @@ export function runReport(
       return returns(db, filters);
     case "customers":
       return customers(db, filters);
+    case "revenue":
+      return revenue(db, filters);
   }
 }
 
